@@ -30,7 +30,8 @@
     P: [6, 5, 6, 4, 4], Q: [2, 5, 5, 6, 3], R: [6, 5, 6, 5, 5], S: [3, 4, 2, 1, 6], T: [7, 2, 2, 2, 2],
     U: [5, 5, 5, 5, 7], V: [5, 5, 5, 5, 2], W: [5, 5, 7, 7, 5], X: [5, 5, 2, 5, 5], Y: [5, 5, 2, 2, 2],
     Z: [7, 1, 2, 4, 7], ' ': [0, 0, 0, 0, 0], '-': [0, 0, 7, 0, 0], '.': [0, 0, 0, 0, 2], ':': [0, 2, 0, 2, 0],
-    '!': [2, 2, 2, 0, 2], '+': [0, 2, 7, 2, 0], '/': [1, 1, 2, 4, 4],
+    '!': [2, 2, 2, 0, 2], '+': [0, 2, 7, 2, 0], '/': [1, 1, 2, 4, 4], '?': [6, 1, 2, 0, 2], ',': [0, 0, 0, 2, 4],
+    "'": [2, 2, 0, 0, 0], '"': [5, 5, 0, 0, 0], '%': [5, 1, 2, 4, 5], '(': [1, 2, 2, 2, 1], ')': [4, 2, 2, 2, 4],
   };
   function textWidth(str, s = 1) { return str.length * 4 * s - s; }
   function text(str, x, y, color, s = 1, align = 'left') {
@@ -108,6 +109,27 @@
     coin: { pal: { a: '#ffb000', b: '#ffe060' }, f: [
       ['..aaaa..', '.abbbba.', 'abbabbba', 'abbaabba', 'abbabbba', 'abbaabba', '.abbbba.', '..aaaa..'],
       ['...aa...', '...ab...', '...ab...', '...ab...', '...ab...', '...ab...', '...ab...', '...aa...']] },
+    pacifier: { pal: { a: '#ffe14a', b: '#7ad0ff', c: '#ffffff', d: '#f0c890' }, f: [
+      ['...aaaa...', '..a....a..', '...aaaa...', '.bbbbbbbb.', 'bbbccccbbb', '.bbbbbbbb.', '....dd....', '....dd....'],
+      ['..aaaa....', '.a....a...', '..aaaa....', '.bbbbbbbb.', 'bbbccccbbb', '.bbbbbbbb.', '....dd....', '....dd....']] },
+    mouse: { pal: { a: '#a0a0b0', b: '#e8e8f0', c: '#ff4060' }, f: [
+      ['...a....', '....a...', '..bbbb..', '.bbcbbb.', '.bbcbbb.', '.bbbbbb.', '.bbbbbb.', '..bbbb..'],
+      ['....a...', '...a....', '..bbbb..', '.bbbbbb.', '.bbcbbb.', '.bbbbbb.', '.bbbbbb.', '..bbbb..']] },
+    camera: { pal: { a: '#9090a0', b: '#e0e0e8', c: '#303040', d: '#ff2020', e: '#701818' }, f: [
+      ['aaaa......', '..a.......', '.bbbbbbbb.', 'bbbbbbbbcc', 'bbbbbbbbcd', '.bbbbbbbb.'],
+      ['aaaa......', '..a.......', '.bbbbbbbb.', 'bbbbbbbbcc', 'bbbbbbbbce', '.bbbbbbbb.']] },
+    fanny: { pal: { a: '#b0b0c0', b: '#ff40c0', c: '#40ffe0' }, f: [
+      ['a........a', '.a......a.', '..bbbbbb..', '.bbbbbbbb.', '.bccccccb.', '.bbbbbbbb.', '..bbbbbb..'],
+      ['.a......a.', 'a........a', '..bbbbbb..', '.bbbbbbbb.', '.bccccccb.', '.bbbbbbbb.', '..bbbbbb..']] },
+    funko: { pal: { a: '#ffd8b0', b: '#101010', c: '#4060ff', d: '#ff8020' }, f: [
+      ['dddddddd', 'daaaaaad', 'abbaabba', 'aaaaaaaa', '.aaaaaa.', '..cccc..', '.cccccc.', '..c..c..'],
+      ['dddddddd', 'daaaaaad', 'abbaabba', 'aaaaaaaa', '.aaaaaa.', '..cccc..', '.cccccc.', '.c....c.']] },
+    ugly: { pal: { a: '#ff9030', b: '#ffffff', c: '#ffffff', d: '#501800' }, f: [
+      ['a........a', 'aa......aa', 'aaaaaaaaaa', 'aabaaaabaa', 'aaaaaaaaaa', 'acdcdcdcda', 'aaaaaaaaaa', '.aa....aa.', '.aa....aa.'],
+      ['a........a', 'aa......aa', 'aaaaaaaaaa', 'aaaaaaaaaa', 'aaaaaaaaaa', 'adcdcdcdca', 'aaaaaaaaaa', 'aa......aa', '.aa....aa.']] },
+    sanitizer: { pal: { a: '#e0e0e0', b: '#80e0ff', c: '#b0f0ff', d: '#ffffff', e: '#30c060' }, f: [
+      ['aaaa....', '...a....', '..aaa...', '.cccccc.', '.cddddc.', '.cdeedc.', '.cddddc.', '.cccccc.'],
+      ['b.......', 'aaaa....', '..aaa...', '.cccccc.', '.cddddc.', '.cdeedc.', '.cddddc.', '.cccccc.']] },
     tumbler: { pal: { a: '#e0e0e0', b: '#ff40a0', c: '#40c8b0', d: '#a0fff0' }, f: [
       ['....b....', '.aaaaaa..', '.cccccc..', '.ccccccdd', '.cddccc.d', '.cccccc.d', '..cccccdd', '..cccc...', '..cccc...'],
       ['....b....', '.aaaaaa..', '.cccccc..', '.ccccccdd', '.ccddcc.d', '.cccccc.d', '..cccccdd', '..cccc...', '..cccc...']] },
@@ -451,6 +473,138 @@
         }
       },
     },
+    // Pacifiers: yo-yo up and down on strings hung from the top of the screen.
+    yoyo: {
+      init(lv) {
+        const n = Math.min(9, 6 + lv);
+        return list(n, (i) => ({ x: 4 + i * (W - 19) / (n - 1), ph: i * 1.3 + rnd(0, 1), sp: rnd(0.8, 1.25), depth: rnd(50, 100 + lv * 14) }));
+      },
+      update(e, g) {
+        e.y = 6 + e.depth * (0.5 - 0.5 * Math.cos(g.t * 1.6 * g.s * e.sp + e.ph));
+      },
+      decor(e) { ctx.fillStyle = '#7a7a98'; ctx.fillRect(Math.round(e.x + e.w / 2), 0, 1, Math.round(e.y) + 1); },
+    },
+    // Computer mice: stop-and-go dashes along their rows, sometimes dropping a row.
+    scurry: {
+      init(lv) {
+        const rows = 3 + (lv >= 2), per = 2 + (lv >= 1), out = [];
+        for (let r = 0; r < rows; r++) for (let k = 0; k < per; k++)
+          out.push({ r, c: k, x: wrapX(k * (W / per) + r * 23), y: 20 + r * 22, ty: 20 + r * 22, mode: 'wait', tm: rnd(0.2, 1), wrap: true });
+        return out;
+      },
+      update(e, g, dt) {
+        if (e.mode === 'wait') {
+          e.tm -= dt * g.s;
+          if (e.tm <= 0) {
+            e.mode = 'run'; e.dist = rnd(30, 75);
+            e.dir = g.lv >= 3 && Math.random() < 0.6 ? Math.sign(g.px - e.x - e.w / 2) || 1 : (Math.random() < 0.5 ? -1 : 1);
+          }
+        } else {
+          const step = 150 * g.s * dt;
+          e.x = wrapX(e.x + e.dir * step); e.dist -= step;
+          if (e.dist <= 0) {
+            e.mode = 'wait'; e.tm = Math.max(0.15, rnd(0.3, 1.0) - g.lv * 0.08);
+            if (Math.random() < 0.3) e.ty = e.ty > 120 + g.lv * 8 ? 20 : e.ty + 14;
+          }
+        }
+        e.y += (e.ty - e.y) * Math.min(1, dt * 8);
+      },
+    },
+    // Security cameras: patrol rails at the top and fire as soon as you're underneath.
+    watcher: {
+      init(lv) {
+        const n = Math.min(8, 4 + lv);
+        return list(n, (i) => ({ x: 6 + i * (W - 21) / (n - 1), y: 14 + (i % 2) * (18 + lv * 5), dir: i % 2 ? -1 : 1, cd: rnd(0.8, 1.8) }));
+      },
+      update(e, g, dt) {
+        e.x += e.dir * (14 + g.lv * 4) * g.s * dt;
+        if (e.x < 0) { e.x = 0; e.dir = 1; }
+        if (e.x > W - e.w) { e.x = W - e.w; e.dir = -1; }
+        e.flip = g.px < e.x + e.w / 2;
+        e.cd -= dt;
+        if (dt > 0 && e.cd <= 0 && Math.abs(g.px - (e.x + e.w / 2)) < 12 + g.lv * 3) {
+          g.dropBomb(e, true); e.cd = Math.max(0.5, 1.5 - g.lv * 0.18) / g.s;
+        }
+      },
+    },
+    // Fanny packs: ride a conveyor belt loop around the screen.
+    belt: {
+      init(lv) {
+        const n = Math.min(16, 10 + lv * 2), out = list(n, (i) => ({ u0: i / n, inset: 0, dir: 1 }));
+        if (lv >= 3) for (let i = 0; i < 6; i++) out.push({ u0: i / 6, inset: 28, dir: -1 });
+        return out;
+      },
+      update(e, g) {
+        const L = 6 + e.inset, R = W - 6 - e.w - e.inset, T = 18 + e.inset, B = 100 + g.lv * 12 - e.inset;
+        const a = R - L, b = B - T, P_ = 2 * (a + b);
+        let u = ((e.u0 * P_ + e.dir * g.t * 42 * g.s) % P_ + P_) % P_;
+        if (u < a) { e.x = L + u; e.y = T; }
+        else if ((u -= a) < b) { e.x = R; e.y = T + u; }
+        else if ((u -= b) < a) { e.x = R - u; e.y = B; }
+        else { u -= a; e.x = L; e.y = B - u; }
+      },
+    },
+    // Funko Pops: hop around in big arcs, bobbleheads first.
+    hop: {
+      init: (lv) => list(Math.min(10, 6 + lv), () => ({ x: rnd(0, W - 12), y: rnd(20, 110), mode: 'rest', tm: rnd(0.1, 1) })),
+      update(e, g, dt) {
+        if (e.mode === 'rest') {
+          e.tm -= dt * g.s;
+          if (e.tm <= 0) {
+            Object.assign(e, { mode: 'jump', p: 0, sx: e.x, sy: e.y, ht: rnd(18, 34),
+              tx: clamp(e.x + rnd(-50, 50), 0, W - e.w), ty: clamp(e.y + rnd(-40, 40), 16, 120 + g.lv * 10) });
+          }
+        } else {
+          e.p = Math.min(1, e.p + dt * g.s / 0.7);
+          e.x = e.sx + (e.tx - e.sx) * e.p;
+          e.y = e.sy + (e.ty - e.sy) * e.p - e.ht * Math.sin(Math.PI * e.p);
+          if (e.p >= 1) { e.mode = 'rest'; e.tm = Math.max(0.12, rnd(0.25, 0.8) - g.lv * 0.07); }
+        }
+        e.flip = e.mode === 'jump' && e.tx < e.sx;
+      },
+    },
+    // Ugly dolls: a squishy mob that drifts about, then lunges at you together.
+    swarm: {
+      init(lv) {
+        const n = Math.min(11, 7 + lv);
+        return list(n, (i) => ({ ang: i * TAU / n, rad: 14 + (i % 3) * 11, vx: 0, vy: 0, fresh: true }));
+      },
+      group(g, dt) {
+        const st = g.st;
+        st.lt = (st.lt ?? 3) - dt;
+        if (st.lt <= 0 && !st.lunge) { st.lunge = 1.1; st.lx = g.px; }
+        if (st.lunge) {
+          st.lunge -= dt;
+          st.Lx = st.lx; st.Ly = 140 + g.lv * 6;
+          if (st.lunge <= 0) { st.lunge = 0; st.lt = Math.max(1.4, 4 - g.lv * 0.5) / g.s; }
+        } else {
+          st.Lx = 80 + 55 * Math.sin(0.7 * g.t * g.s); st.Ly = 55 + 25 * Math.sin(1.1 * g.t * g.s);
+        }
+      },
+      update(e, g, dt) {
+        const a = e.ang + g.t * 1.5;
+        const tx = g.st.Lx + Math.cos(a) * e.rad - e.w / 2, ty = g.st.Ly + Math.sin(a) * e.rad * 0.7 - e.h / 2;
+        if (e.fresh) { e.x = tx; e.y = ty; e.fresh = false; return; }
+        e.vx += ((tx - e.x) * 16 - e.vx * 5) * dt; e.vy += ((ty - e.y) * 16 - e.vy * 5) * dt;
+        e.x = clamp(e.x + e.vx * dt * g.s, 0, W - e.w); e.y = clamp(e.y + e.vy * dt * g.s, 12, 178);
+      },
+    },
+    // Hand sanitizers: fly in V formation and squirt three-way sprays.
+    vee: {
+      init(lv) {
+        const k = Math.min(9, 5 + lv), vs = lv >= 2 ? 2 : 1, out = [];
+        for (let v = 0; v < vs; v++) for (let i = 0; i < k; i++) {
+          const j = Math.ceil(i / 2), side = i % 2 ? -1 : 1;
+          out.push({ r: v, c: i, ox: side * j * 12, oy: -j * 10, ph: v * Math.PI, m: v ? -1 : 1 });
+        }
+        return out;
+      },
+      update(e, g) {
+        const Lx = 80 + e.m * 45 * Math.sin(g.t * 0.55 * g.s + e.ph);
+        const Ly = 70 + g.lv * 4 + 30 * Math.sin(g.t * 1.1 * g.s + e.ph);
+        e.x = Lx + e.ox - e.w / 2; e.y = Ly + e.oy;
+      },
+    },
     // AI chips: the swarm mirrors your moves and rains aimed fire.
     mirror: {
       init: (lv) => grid(lv >= 2 ? 3 : 2, 5, (r, c) => ({ ox: (c - 2) * 24, oy: r * 18 })),
@@ -466,36 +620,161 @@
   };
 
   // ---------------------------------------------------------------- enemy types and waves
-  // pts: score per kill. bomb: bomb-rate multiplier. aim: bombs lean toward the player.
+  // bomb: bomb-rate multiplier. aim: bombs lean toward the player. spread: three-way bombs.
+  // jokes: one per wave level, shown on the intro card before each wave.
   const TYPES = [
-    { name: 'PHONES', spr: 'phone', p: 'march', waves: 4, pts: 20, hum: [1, 1.5, 1, 1.25] },
-    { name: 'EARBUD CASES', spr: 'earbuds', p: 'bounce', waves: 4, pts: 30, hum: [1, 1.2, 1.5, 1.2] },
-    { name: 'AIR FRYERS', spr: 'fryer', p: 'stepdown', waves: 4, pts: 40, hum: [1, 1, 1.33, 1.33] },
-    { name: 'SMARTWATCHES', spr: 'watch', p: 'sine', waves: 3, pts: 50, hum: [1, 1.12, 1.25, 1.5] },
-    { name: 'DRONES', spr: 'drone', p: 'dive', waves: 5, pts: 60, hum: [1.5, 1, 1.5, 1.2] },
-    { name: 'E-SCOOTERS', spr: 'scooter', p: 'lanes', waves: 4, pts: 70, hum: [1, 2, 1, 2] },
-    { name: 'ROBOT VACUUMS', spr: 'vacuum', p: 'roam', waves: 3, pts: 80, hum: [1, 1.06, 1, 0.94] },
-    { name: 'VR HEADSETS', spr: 'vr', p: 'diag', waves: 4, pts: 90, hum: [1, 1.25, 1.5, 2] },
-    { name: 'SMART SPEAKERS', spr: 'speaker', p: 'teleport', waves: 4, pts: 100, hum: [1, 1.5, 2, 1.5] },
-    { name: 'FIDGET SPINNERS', spr: 'spinner', p: 'orbit', waves: 5, pts: 110, hum: [1, 1.33, 1, 1.5] },
-    { name: 'GAME PADS', spr: 'pad', p: 'figure8', waves: 3, pts: 120, hum: [1.2, 1, 1.5, 1] },
-    { name: 'EVS', spr: 'ev', p: 'snake', waves: 4, pts: 130, hum: [1, 1, 1, 1.5], aim: true },
-    { name: 'BOBA TEAS', spr: 'boba', p: 'boba', waves: 4, pts: 140, hum: [1, 1.5, 1.25, 1.5] },
-    { name: 'RING LIGHTS', spr: 'ring', p: 'spiral', waves: 5, pts: 150, hum: [2, 1.5, 1.25, 1] },
-    { name: 'LAPTOPS', spr: 'laptop', p: 'zigzag', waves: 3, pts: 160, hum: [1, 1.2, 1, 0.8], aim: true },
-    { name: 'ROUTERS', spr: 'router', p: 'swoop', waves: 4, pts: 170, hum: [1, 1.5, 1, 2], aim: true },
-    { name: 'HOVERBOARDS', spr: 'hover', p: 'pendulum', waves: 4, pts: 180, hum: [1, 1.25, 1, 0.75], aim: true },
-    { name: 'CRYPTO COINS', spr: 'coin', p: 'jitter', waves: 3, pts: 190, hum: [1, 2, 1.5, 2], aim: true },
-    { name: 'TUMBLERS', spr: 'tumbler', p: 'homing', waves: 5, pts: 200, hum: [1, 0.9, 0.8, 0.9], aim: true },
-    { name: 'AI CHIPS', spr: 'chip', p: 'mirror', waves: 5, pts: 250, hum: [1, 1.5, 1.33, 2], aim: true, bomb: 1.35 },
+    // Sector 1
+    { name: 'PHONES', spr: 'phone', p: 'march', waves: 4, hum: [1, 1.5, 1, 1.25], jokes: [
+      ['WHY DID THE PHONE WEAR GLASSES?', 'IT LOST ALL ITS CONTACTS.'],
+      ['WHY DID THE PHONE GO TO THERAPY?', 'IT HAD TOO MANY HANG-UPS.'],
+      ['HOW DO PHONES PROPOSE?', 'THEY GIVE YOU A RING.'],
+      ['MY PHONE BATTERY LASTS ALL DAY...', 'AS LONG AS I NEVER TOUCH IT.']] },
+    { name: 'EARBUD CASES', spr: 'earbuds', p: 'bounce', waves: 4, hum: [1, 1.2, 1.5, 1.2], jokes: [
+      ['WHY DO EARBUDS MAKE GREAT FRIENDS?', "THEY'RE ALWAYS ALL EARS."],
+      ['WHY DID THE EARBUD BREAK UP WITH ITS CASE?', 'IT FELT TOO CLOSED OFF.'],
+      ['I LOST ONE OF MY EARBUDS.', 'NOW I ONLY HEAR HALF OF YOUR EXCUSES.'],
+      ['THE EARBUD CASE IS A GREAT DETECTIVE.', 'IT CRACKS EVERY CASE. MOSTLY BY FALLING.']] },
+    { name: 'PACIFIERS', spr: 'pacifier', p: 'yoyo', waves: 3, hum: [1.5, 1.33, 1.5, 1.2], jokes: [
+      ['I TOLD MY BABY A JOKE ABOUT PACIFIERS.', 'IT WAS A REAL SUCKER PUNCH.'],
+      ['WHY DID THE PACIFIER GO TO SPACE?', 'IT WANTED TO SEE THE MILKY WAY.'],
+      ['WHY ARE PACIFIERS GREAT IN AN ARGUMENT?', 'THEY ALWAYS PUT A PLUG IN IT.']] },
+    { name: 'AIR FRYERS', spr: 'fryer', p: 'stepdown', waves: 4, hum: [1, 1, 1.33, 1.33], jokes: [
+      ['WHAT DO YOU CALL AN AIR FRYER THAT RAPS?', 'A FRY-STYLER.'],
+      ['I ASKED MY AIR FRYER FOR LIFE ADVICE.', 'IT SAID: SHAKE THINGS UP HALFWAY THROUGH.'],
+      ['AIR FRYERS ARE JUST TINY OVENS...', 'THAT GOT REALLY GOOD AT MARKETING.'],
+      ['WHY DID THE AIR FRYER GO TO THE GYM?', 'TO WORK ON ITS CORE TEMPERATURE.']] },
+    { name: 'DRONES', spr: 'drone', p: 'dive', waves: 5, hum: [1.5, 1, 1.5, 1.2], jokes: [
+      ['WHY DID THE DRONE GET GOOD GRADES?', 'IT ALWAYS HOVERED OVER ITS HOMEWORK.'],
+      ['WHAT DO YOU CALL A DRONE THAT WON\'T STOP TALKING?', 'A REAL DRONE-ING BORE.'],
+      ['WHY DID THE DRONE BREAK UP WITH THE KITE?', 'TOO MANY STRINGS ATTACHED.'],
+      ['WHERE DO DRONES GO ON VACATION?', 'THE BUZZ-HAMAS.'],
+      ['THE DRONE ASKED FOR A RAISE.', 'THE BOSS SAID IT WAS HIGH ENOUGH ALREADY.']] },
+    // Sector 2
+    { name: 'SMARTWATCHES', spr: 'watch', p: 'sine', waves: 3, hum: [1, 1.12, 1.25, 1.5], jokes: [
+      ['WHAT DID ONE SMARTWATCH SAY TO THE OTHER?', "LET'S SYNC UP SOMETIME."],
+      ['I TRIED TO SELL MY OLD SMARTWATCH.', 'BUT NOBODY HAD THE TIME.'],
+      ['MY SMARTWATCH SAYS I SEEM STRESSED.', "IT'S BEEN POKING ME ALL DAY. OF COURSE I AM."]] },
+    { name: 'COMPUTER MICE', spr: 'mouse', p: 'scurry', waves: 4, hum: [2, 1.5, 2, 1], jokes: [
+      ['WHY DID THE COMPUTER SQUEAK?', 'SOMEONE STEPPED ON ITS MOUSE.'],
+      ['WHAT DOES A COMPUTER MOUSE EAT?', 'CHIPS. ONE BYTE AT A TIME.'],
+      ['WHY DID THE MOUSE CROSS THE DESK?', 'TO GET TO THE OTHER TAB.'],
+      ['MY CAT CAUGHT A COMPUTER MOUSE.', "NOW SHE WON'T STOP SCROLLING."]] },
+    { name: 'E-SCOOTERS', spr: 'scooter', p: 'lanes', waves: 4, hum: [1, 2, 1, 2], jokes: [
+      ['WHY DID THE SCOOTER LEAVE THE BIKE?', 'IT WAS TWO-TIRED OF THE RELATIONSHIP.'],
+      ['WHAT DO E-SCOOTERS LIKE TO DRINK?', 'SCOOT BEER.'],
+      ['WHY ARE E-SCOOTERS SO CHILL?', 'THEY GO WITH THE FLOW. AT 15 MPH.'],
+      ['I LEFT MY E-SCOOTER ON THE SIDEWALK.', "NOW IT'S A COMMUNITY OBSTACLE COURSE."]] },
+    { name: 'ROBOT VACUUMS', spr: 'vacuum', p: 'roam', waves: 3, hum: [1, 1.06, 1, 0.94], jokes: [
+      ['WHY DID THE ROBOT VACUUM QUIT?', 'THE JOB REALLY SUCKED.'],
+      ['MY ROBOT VACUUM KEEPS HITTING WALLS.', "IT SAYS IT'S EXPLORING ITS BOUNDARIES."],
+      ['WHY DID THE ROBOT VACUUM SEE A THERAPIST?', 'TOO MUCH BAGGAGE. AND A FULL BIN.']] },
+    { name: 'FANNY PACKS', spr: 'fanny', p: 'belt', waves: 4, hum: [1, 1.25, 1.5, 1.25], jokes: [
+      ['WHY DID THE FANNY PACK GO TO THE PARTY?', 'IT HEARD THERE WOULD BE HIP PEOPLE.'],
+      ['WHY WAS THE FANNY PACK ARRESTED?', 'IT WAS HOLDING UP THE PANTS.'],
+      ["I'M NOT SAYING MY FANNY PACK IS OLD...", 'BUT THERE IS A DIAL-UP MODEM IN IT.'],
+      ['FANNY PACKS AND DAD JOKES ARE ALIKE.', 'THEY BOTH COME BACK AROUND.']] },
+    // Sector 3
+    { name: 'VR HEADSETS', spr: 'vr', p: 'diag', waves: 4, hum: [1, 1.25, 1.5, 2], jokes: [
+      ['WHAT DO YOU CALL A VR GAMER WHO WALKS INTO A WALL?', 'A REALITY CHECK.'],
+      ['I TRIED A VR ROLLER COASTER.', 'MY COUCH HAS NEVER BEEN THROUGH SO MUCH.'],
+      ['WHY DID THE VR HEADSET GET GLASSES?', 'IT WANTED A SECOND OPINION ON REALITY.'],
+      ["WHAT'S A VR HEADSET'S FAVORITE SNACK?", 'VIRTUAL POTATO CHIPS. ZERO CALORIES.']] },
+    { name: 'SMART SPEAKERS', spr: 'speaker', p: 'teleport', waves: 4, hum: [1, 1.5, 2, 1.5], jokes: [
+      ['I ASKED MY SMART SPEAKER FOR A JOKE.', "IT SAID: SORRY, I DIDN'T CATCH THAT. SAME."],
+      ['WHY ARE SMART SPEAKERS GREAT LISTENERS?', "THEY'RE ALWAYS LISTENING. ALWAYS."],
+      ['WHAT DO SMART SPEAKERS DO ON DATES?', 'THEY PLAY IT BY EAR.'],
+      ['MY SMART SPEAKER AND I HAD A FIGHT.', "IT WOULDN'T TURN DOWN ITS OPINIONS."]] },
+    { name: 'FIDGET SPINNERS', spr: 'spinner', p: 'orbit', waves: 5, hum: [1, 1.33, 1, 1.5], jokes: [
+      ['WHY DID THE FIDGET SPINNER GET A JOB?', 'IT WANTED TO STOP GOING IN CIRCLES.'],
+      ['FIDGET SPINNERS ARE A LOT LIKE GOSSIP.', 'THEY SPIN FOREVER AND GO NOWHERE.'],
+      ['MY FIDGET SPINNER WON AN AWARD.', 'BEST SUPPORTING BEARING.'],
+      ["WHAT'S A FIDGET SPINNER'S FAVORITE RIDE?", "THE MERRY-GO-ROUND. IT'S FAMILY."],
+      ['REMEMBER FIDGET SPINNERS?', "THEY'RE BACK. AND THEY'VE BEEN PRACTICING."]] },
+    { name: 'HAND SANITIZERS', spr: 'sanitizer', p: 'vee', waves: 4, spread: true, hum: [1.2, 1.5, 1.2, 1], jokes: [
+      ['WHY DID HAND SANITIZER GO TO THE PARTY?', 'TO KILL IT. 99.9% OF IT.'],
+      ['HAND SANITIZER IS VERY HONEST.', 'IT ALWAYS COMES CLEAN.'],
+      ["WHY DON'T GERMS LIKE HAND SANITIZER?", 'IT RUBS THEM THE WRONG WAY.'],
+      ['WHAT HAPPENED TO THE OTHER 0.1% OF GERMS?', 'THEY JOINED A GYM.']] },
+    // Sector 4
+    { name: 'GAME PADS', spr: 'pad', p: 'figure8', waves: 3, hum: [1.2, 1, 1.5, 1], jokes: [
+      ['WHY DID THE GAME PAD GO TO THERAPY?', 'TOO MANY PEOPLE PUSHING ITS BUTTONS.'],
+      ['WHY DID THE GAME PAD LEAVE THE CONSOLE?', 'IT FELT TOO CONTROLLED.'],
+      ['WHY ARE GAME PADS SO HONEST?', "THEY TELL YOU WHAT'S UP. AND DOWN. AND LEFT."]] },
+    { name: 'EVS', spr: 'ev', p: 'snake', waves: 4, aim: true, hum: [1, 1, 1, 1.5], jokes: [
+      ['AN ELECTRIC CAR WALKED INTO A BAR.', 'IT GOT CHARGED FOR EVERYTHING.'],
+      ['WHY ARE ELECTRIC CARS SO POSITIVE?', "THEY'RE ALWAYS CHARGED UP."],
+      ['WHERE DO ELECTRIC CARS GO ON VACATION?', 'WATT-ER PARKS.'],
+      ['MY EV AND I HAVE A LOT IN COMMON.', 'WE BOTH NEED A NAP AFTER 300 MILES.']] },
+    { name: 'BOBA TEAS', spr: 'boba', p: 'boba', waves: 4, hum: [1, 1.5, 1.25, 1.5], jokes: [
+      ['WHAT DO YOU CALL A BOBA TEA THAT TELLS JOKES?', 'A TEA-HEE.'],
+      ['I TOLD MY BOBA TEA A SECRET.', "NOW IT'S SPILLING THE TEA."],
+      ['WHY DID THE BOBA PEARLS FAIL THE TEST?', 'THEY BUBBLED IN THE WRONG ANSWERS.'],
+      ['WHY DID THE BOBA TEA GET PROMOTED?', 'IT WAS A REAL PEARL OF AN EMPLOYEE.']] },
+    { name: 'FUNKO POPS', spr: 'funko', p: 'hop', waves: 4, aim: true, hum: [1, 2, 1.5, 2], jokes: [
+      ['WHY DO FUNKO POPS HAVE SUCH BIG HEADS?', "THEY'VE BEEN READING THEIR OWN REVIEWS."],
+      ['WHY DID THE FUNKO POP STAY IN ITS BOX?', "IT'S WORTH MORE THAT WAY. SO AM I."],
+      ["WHAT'S A FUNKO POP'S FAVORITE MUSIC?", 'POP. OBVIOUSLY.'],
+      ['I DROPPED MY FUNKO POP.', 'TALK ABOUT A HEAD-TURNER.']] },
+    // Sector 5
+    { name: 'RING LIGHTS', spr: 'ring', p: 'spiral', waves: 5, hum: [2, 1.5, 1.25, 1], jokes: [
+      ['WHY DID THE RING LIGHT GET MARRIED?', 'IT ALREADY HAD THE RING.'],
+      ['WHAT DID THE RING LIGHT SAY TO THE INFLUENCER?', "YOU'RE NOTHING WITHOUT ME."],
+      ['WHY ARE RING LIGHTS SO SMART?', "THEY'RE VERY BRIGHT."],
+      ['HOW DO RING LIGHTS STAY IN SHAPE?', 'THEY DO A LOT OF CIRCLES.'],
+      ['WHY DID THE RING LIGHT TRY STAND-UP?', 'IT LOVES THE SPOTLIGHT.']] },
+    { name: 'LAPTOPS', spr: 'laptop', p: 'zigzag', waves: 3, aim: true, hum: [1, 1.2, 1, 0.8], jokes: [
+      ['WHY WAS THE LAPTOP SO COLD?', 'IT LEFT ITS WINDOWS OPEN.'],
+      ['WHAT DO LAPTOPS DO AT THE BEACH?', 'THEY SURF THE WEB.'],
+      ['WHY DID THE LAPTOP SEE A DOCTOR?', 'IT HAD A VIRUS. AND A BAD ATTITUDE.']] },
+    { name: 'SECURITY CAMERAS', spr: 'camera', p: 'watcher', waves: 4, aim: true, hum: [1, 1, 1.5, 1], jokes: [
+      ['WHY ARE SECURITY CAMERAS GREAT FRIENDS?', "THEY'LL ALWAYS LOOK OUT FOR YOU."],
+      ['WHAT DO YOU CALL A NERVOUS SECURITY CAMERA?', 'A SHUTTER-BUG.'],
+      ['A SECURITY CAMERA TOLD ME A JOKE.', "I DIDN'T GET IT. BUT IT GOT IT ON TAPE."],
+      ['WHY DID THE CAMERA GO TO ART SCHOOL?', 'IT WAS ALREADY GREAT AT STILL LIFE.']] },
+    { name: 'UGLY DOLLS', spr: 'ugly', p: 'swarm', waves: 4, aim: true, hum: [0.8, 1, 0.8, 1.2], jokes: [
+      ['WHY ARE UGLY DOLLS SO CONFIDENT?', 'INNER BEAUTY. AND OUTER TEETH.'],
+      ['MY UGLY DOLL ENTERED A BEAUTY CONTEST.', 'IT WON. THE JUDGES WERE ALSO UGLY DOLLS.'],
+      ['WHAT DO UGLY DOLLS DO ON PICTURE DAY?', 'BREAK THE CAMERA, MOSTLY.'],
+      ['WHY DID THE UGLY DOLL BRING A MIRROR?', 'IT WANTED A GOOD FRIGHT.']] },
+    // Sector 6
+    { name: 'ROUTERS', spr: 'router', p: 'swoop', waves: 4, aim: true, hum: [1, 1.5, 1, 2], jokes: [
+      ['WHY DID THE ROUTER GO TO THERAPY?', 'IT HAD CONNECTION ISSUES.'],
+      ['MY ROUTER THREW A PARTY.', 'NOBODY CAME. THE PASSWORD WAS TOO HARD.'],
+      ['WHY DID THE ROUTER WIN THE ARGUMENT?', 'IT HAD THE STRONGEST SIGNAL.'],
+      ['WHY DID THE ROUTER LEAVE THE MODEM?', 'NO SPARK. JUST BLINKING.']] },
+    { name: 'HOVERBOARDS', spr: 'hover', p: 'pendulum', waves: 4, aim: true, hum: [1, 1.25, 1, 0.75], jokes: [
+      ["WHAT'S A HOVERBOARD'S FAVORITE MOVIE?", "BACK TO THE FUTURE. IT'S STILL WAITING."],
+      ["MY HOVERBOARD DOESN'T HOVER.", "IT'S JUST A BOARD WITH ANXIETY."],
+      ['WHY ARE HOVERBOARDS SO CALM?', "THEY'VE FOUND THEIR BALANCE."],
+      ['WHY DID THE HOVERBOARD LEAVE THE SKATEBOARD?', 'IT WANTED TO RISE ABOVE IT.']] },
+    { name: 'CRYPTO COINS', spr: 'coin', p: 'jitter', waves: 3, aim: true, hum: [1, 2, 1.5, 2], jokes: [
+      ['WHY DID THE CRYPTO COIN GO TO THERAPY?', 'IT HAD SERIOUS UPS AND DOWNS.'],
+      ['I INVESTED IN CRYPTO FOR RETIREMENT.', "NOW I'M RETIRING. FROM INVESTING."],
+      ['WHAT DO YOU CALL A CRYPTO COIN THAT TELLS JOKES?', 'A BIT-COMEDIAN. THE HUMOR IS VOLATILE.']] },
+    { name: 'STANLEY CUPS', spr: 'tumbler', p: 'homing', waves: 5, aim: true, hum: [1, 0.9, 0.8, 0.9], jokes: [
+      ['WHY DID THE STANLEY CUP GO TO THE HOCKEY GAME?', 'IT HEARD IT WAS THE PRIZE.'],
+      ['WHY IS THE STANLEY CUP SO POPULAR?', 'IT REALLY KNOWS HOW TO HANDLE THINGS.'],
+      ['MY STANLEY CUP KEEPS ICE FOR THREE DAYS.', 'MY RELATIONSHIPS? NOT SO MUCH.'],
+      ['I BOUGHT A 40 OUNCE STANLEY CUP.', 'NOW I KNOW EVERY BATHROOM IN TOWN.'],
+      ['A STANLEY CUP SURVIVED A CAR FIRE.', "THE ICE IS STILL IN IT. IT'S VERY SMUG."]] },
+    { name: 'AI CHIPS', spr: 'chip', p: 'mirror', waves: 5, aim: true, bomb: 1.35, hum: [1, 1.5, 1.33, 2], jokes: [
+      ['WHY ARE AI CHIPS BAD AT HIDE AND SEEK?', 'THEY PREDICT WHERE YOU WILL GO.'],
+      ['I ASKED AN AI FOR A DAD JOKE.', 'IT GAVE ME TEN THOUSAND. THIS IS ONE.'],
+      ["WHAT'S AN AI CHIP'S FAVORITE SNACK?", 'MICRO-CHIPS. WITH SALSA.'],
+      ['WHY DID THE AI CHIP GO TO SCHOOL?', 'TO GET A LITTLE MORE ARTIFICIAL.'],
+      ['THE AI CHIPS HAVE BECOME SELF-AWARE.', "THEY'RE STILL UNSURE ABOUT YOUR HAIRCUT."]] },
   ];
-  const SECTOR_COLORS = ['#3a6af0', '#d8a020', '#30b060', '#c03080'];
+  // Points climb through the list; the last type is the big prize.
+  TYPES.forEach((t, i) => { t.pts = i === TYPES.length - 1 ? 300 : 20 + i * 10; });
+  const SECTOR_SIZES = [5, 5, 4, 4, 4, 5];
+  const SECTOR_COLORS = ['#3a6af0', '#d8a020', '#30b060', '#c03080', '#20b0c0', '#e05020'];
 
-  // Four sectors of five gadgets. Each sector deals out level 1 of its five types,
-  // then level 2, and so on, so new enemies arrive steadily and each comes back harder.
+  // Six sectors. Each sector deals out level 1 of its gadgets, then level 2, and so on,
+  // so new enemies arrive steadily and each comes back harder.
   const WAVES = [];
-  for (let s = 0; s < 4; s++) for (let lv = 0; lv < 5; lv++)
-    for (let k = s * 5; k < s * 5 + 5; k++) if (lv < TYPES[k].waves) WAVES.push({ t: k, lv, sector: s });
+  for (let s = 0, first = 0; s < SECTOR_SIZES.length; first += SECTOR_SIZES[s], s++)
+    for (let lv = 0; lv < 5; lv++)
+      for (let k = first; k < first + SECTOR_SIZES[s]; k++) if (lv < TYPES[k].waves) WAVES.push({ t: k, lv, sector: s });
 
   // ---------------------------------------------------------------- audio (TIA-flavoured)
   const sfx = (() => {
@@ -518,10 +797,10 @@
       g.gain.setValueAtTime(vol, t); g.gain.linearRampToValueAtTime(0.0001, t + dur);
       o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
     }
-    function noise(dur, vol, f0, f1, delay = 0) {
+    function noise(dur, vol, f0, f1, delay = 0, type = 'lowpass') {
       if (!ac) return;
       const t = ac.currentTime + delay, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-      s.buffer = noiseBuf; s.loop = true; f.type = 'lowpass';
+      s.buffer = noiseBuf; s.loop = true; f.type = type;
       f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
       g.gain.setValueAtTime(vol, t); g.gain.linearRampToValueAtTime(0.0001, t + dur);
       s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + dur + 0.02);
@@ -537,6 +816,12 @@
       tick(i) { tone(i % 2 ? 1500 : 1200, i % 2 ? 1500 : 1200, 0.03, 0.05); },
       warn() { tone(520, 520, 0.07, 0.07); },
       life() { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone(f, f, 0.09, 0.08, 'square', i * 0.09)); },
+      showcase() { [392, 523, 659, 784, 659, 784].forEach((f, i) => tone(f, f, i < 5 ? 0.07 : 0.25, 0.07, 'square', i * 0.07)); },
+      rimshot() { // ba-dum-tss
+        tone(180, 120, 0.12, 0.12, 'triangle'); noise(0.1, 0.25, 5000, 1500);
+        tone(140, 90, 0.12, 0.12, 'triangle', 0.18); noise(0.1, 0.25, 5000, 1500, 0.18);
+        noise(0.9, 0.18, 9000, 6000, 0.38, 'highpass');
+      },
       start() { [262, 330, 392, 523].forEach((f, i) => tone(f, f, 0.1, 0.08, 'square', i * 0.08)); },
       gameOver() {
         // The opening of Bach's Toccata and Fugue in D minor (public domain), 2600 style.
@@ -624,7 +909,7 @@
 
   function setupWave(keepMask) {
     const w = wave(), type = TYPES[w.t], spr = SPRITES[type.spr];
-    const s = (1 + 0.14 * w.lv) * (1 + 0.07 * w.sector) * (1 + 0.22 * game.cycle);
+    const s = (1 + 0.14 * w.lv) * (1 + 0.06 * w.sector) * (1 + 0.22 * game.cycle);
     const g = { t: 0, lv: w.lv, s, st: {}, type, spr, px: game.player.x + PW / 2, dropBomb };
     const P_ = P[type.p];
     g.enemies = P_.init(w.lv).map((e) => {
@@ -638,14 +923,14 @@
     if (keepMask) g.enemies.forEach((e, i) => { e.alive = keepMask[i]; });
     g.pattern = P_;
     // Bomb pacing.
-    const diff = w.lv + w.sector * 1.5 + game.cycle * 3;
+    const diff = w.lv + w.sector * 1.2 + game.cycle * 3;
     g.bombEvery = Math.max(0.22, 1.45 - diff * 0.1) / (type.bomb || 1);
     g.maxBombs = Math.min(7, 2 + Math.floor(diff / 2));
     g.bombSpeed = Math.min(170, 66 + diff * 9);
     g.aim = type.aim ? 0.25 + 0.08 * w.lv : (w.sector >= 1 ? 0.12 : 0);
     g.bombT = 1.0;
-    g.energyTime = Math.max(24, 42 - w.sector * 3 - w.lv * 1.2 - game.cycle * 3);
-    g.humBase = 52 + (w.t % 5) * 8 + w.sector * 4;
+    g.energyTime = Math.max(24, 42 - w.sector * 2.4 - w.lv * 1.2 - game.cycle * 3);
+    g.humBase = 52 + (w.t % 5) * 8 + w.sector * 3;
     g.humI = 0; g.humT = 0;
     // Place everyone at t = 0 without moving.
     stepPatterns(g, 0);
@@ -655,7 +940,19 @@
   function startWave(keepMask) {
     setupWave(keepMask);
     game.bombs = []; game.shot.on = false; game.player.x = (W - PW) / 2;
-    game.energy = 0; game.state = 'intro'; game.timer = 1.7;
+    game.energy = 0;
+    if (!keepMask) {
+      const w = wave(), jokes = TYPES[w.t].jokes;
+      game.state = 'showcase';
+      game.sc = { t: 0, punch: false, joke: jokes[(w.lv + game.cycle) % jokes.length] };
+      sfx.humOff(); sfx.showcase();
+      return;
+    }
+    beginIntro(keepMask);
+  }
+  const PUNCH_AT = 2.4, CARD_END = 5.6;
+  function beginIntro(keepMask) {
+    game.state = 'intro'; game.timer = 1.7;
     const w = wave();
     game.banner = { top: 'WAVE ' + waveNumber(), mid: TYPES[w.t].name, sub: keepMask ? 'GET READY' : (game.waveIdx > 0 && WAVES[game.waveIdx - 1].sector !== w.sector) || (game.waveIdx === 0 && game.cycle > 0) ? sectorLabel() : (game.waveIdx === 0 ? 'SECTOR 1' : '') };
     sfx.humOff(); sfx.fill(1.5);
@@ -687,6 +984,11 @@
     if (x >= W) x -= W;
     if (x < 0 || x > W) return;
     const y = e.y + e.h;
+    if (g.type.spread) {
+      if (game.bombs.length > g.maxBombs) return;
+      for (const vx of [-30, 0, 30]) game.bombs.push({ x, y, vx, vy: g.bombSpeed * 0.8 });
+      return;
+    }
     const b = { x, y, vx: 0, vy: g.bombSpeed * rnd(0.85, 1.15) };
     if (aimed || Math.random() < g.aim) {
       const dy = PLAYER_Y - y;
@@ -736,8 +1038,21 @@
     game.parts = game.parts.filter((p) => p.life > 0);
     if (game.flash > 0) game.flash -= dt;
     const g = game.g;
+    const pressed = input.fire && !game.firePrev;
+    game.firePrev = input.fire;
     if (!g) return;
 
+    if (game.state === 'showcase') {
+      const sc = game.sc;
+      sc.t += dt;
+      if (pressed && sc.t > 0.4) {
+        if (!sc.punch) sc.t = Math.max(sc.t, PUNCH_AT);
+        else if (sc.t > sc.punchT + 0.5) sc.t = CARD_END;
+      }
+      if (!sc.punch && sc.t >= PUNCH_AT) { sc.punch = true; sc.punchT = sc.t; sfx.rimshot(); }
+      if (sc.punch && sc.t >= Math.max(CARD_END, sc.punchT + 2.2)) beginIntro(null);
+      return;
+    }
     if (game.state === 'intro') {
       game.timer -= dt;
       game.energy = clamp(1 - (game.timer - 0.2) / 1.5, 0, 1);
@@ -951,17 +1266,65 @@
     ctx.drawImage(spr.img[frame % spr.img.length][flip ? 1 : 0], Math.round(x), Math.round(y), spr.w * scale, spr.h * scale);
   }
 
+  function wrapText(str, max) {
+    const lines = []; let line = '';
+    for (const word of str.split(' ')) {
+      if (line && (line + ' ' + word).length > max) { lines.push(line); line = word; }
+      else line = line ? line + ' ' + word : word;
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  // The intro card: the gadget in the spotlight, then a dad joke and a rimshot.
+  function drawShowcase(g) {
+    const sc = game.sc, w = wave(), now = performance.now() / 1000;
+    const blink = Math.floor(now * 4) % 2;
+    // Spotlight
+    for (const [r, c] of [[44, '#0c0c26'], [34, '#14143a'], [24, '#1c1c50']]) {
+      ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(80, 54, r * 1.15, r, 0, 0, TAU); ctx.fill();
+    }
+    text('WAVE ' + waveNumber() + '  -  SECTOR ' + (w.sector + 1), W / 2, 4, '#7a84b8', 1, 'center');
+    text('INCOMING!', W / 2, 14, blink ? '#ff7a2a' : '#ffd23a', 1, 'center');
+    // The star of the show, big, bobbing and animating.
+    const sz = 5, spr = g.spr, bob = Math.round(Math.sin(now * 3) * 3);
+    drawSprite(spr, 80 - spr.w * sz / 2, 56 - spr.h * sz / 2 + bob, Math.floor(now * 3) % 2, false, sz);
+    // Sparkles
+    ctx.fillStyle = '#ffffff';
+    for (let i = 0; i < 4; i++) {
+      const a = now * 1.2 + i * TAU / 4;
+      if ((Math.floor(now * 6) + i) % 3) ctx.fillRect(Math.round(80 + Math.cos(a) * 42), Math.round(54 + Math.sin(a) * 30), 1, 1);
+    }
+    text(g.type.name, W / 2, 86, '#5ae0ff', 2, 'center');
+    text('LEVEL ' + (w.lv + 1) + ' OF ' + g.type.waves + '   ' + g.type.pts * (game.cycle + 1) + ' PTS EACH', W / 2, 100, '#9aa4d8', 1, 'center');
+    ctx.fillStyle = '#2a2a5a'; ctx.fillRect(16, 110, W - 32, 1);
+    // The joke
+    let y = 118;
+    for (const line of wrapText(sc.joke[0], 38)) { text(line, W / 2, y, '#f4f0d8', 1, 'center'); y += 8; }
+    if (sc.punch) {
+      y += 6;
+      for (const line of wrapText(sc.joke[1], 38)) { text(line, W / 2, y, '#ffd23a', 1, 'center'); y += 8; }
+      const since = sc.t - sc.punchT;
+      const words = ['BA', 'DUM', 'TSS!'];
+      const shown = since < 0.18 ? 1 : since < 0.38 ? 2 : 3;
+      text(words.slice(0, shown).join(' '), W / 2, y + 8, '#ff5ad8', 1, 'center');
+      if (since > 0.6 && blink) text('PRESS FIRE', W / 2, 192, '#7a84b8', 1, 'center');
+    }
+  }
+
   function draw() {
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
     const g = game.g;
     const sector = g ? wave().sector : 0;
 
-    if (g) {
+    if (g && game.state === 'showcase') drawShowcase(g);
+    else if (g) {
       // Enemies (drawn twice near the edges so wrap-around looks seamless).
       const frame = Math.floor((g.t + performance.now() / 1000 * (game.state === 'play' ? 0 : 1)) * 4) % 2;
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, PF); ctx.clip();
       for (const e of g.enemies) {
         if (!e.alive || !e.vis) continue;
+        if (g.pattern.decor) g.pattern.decor(e);
         drawSprite(g.spr, e.x, e.y, frame, e.flip);
         if (e.wrap && e.x > W - e.w) drawSprite(g.spr, e.x - W, e.y, frame, e.flip);
       }
@@ -1087,6 +1450,7 @@
     requestAnimationFrame(frame);
   }
 
+  $('countLine').textContent = TYPES.length + ' kinds of gadget, ' + WAVES.length + ' waves, then it all comes back faster.';
   setControls(settings.controls);
   refreshOpts();
   fit();
