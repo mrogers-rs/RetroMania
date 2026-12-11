@@ -593,6 +593,7 @@
 
   const KEYS = { ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right', ' ': 'fire', ArrowUp: 'fire', w: 'fire', W: 'fire', z: 'fire', Z: 'fire' };
   window.addEventListener('keydown', (e) => {
+    if (ini.open) { iniKey(e); return; }
     if (KEYS[e.key]) { input[KEYS[e.key]] = true; e.preventDefault(); }
     if ((e.key === 'p' || e.key === 'P' || e.key === 'Escape') && game.running) togglePause();
     if (e.key === 'Enter' && !game.running) startGame();
@@ -615,7 +616,6 @@
   const game = {
     running: false, paused: false, state: 'title', score: 0, lives: 3, waveIdx: 0, cycle: 0,
     energy: 1, timer: 0, banner: null, nextLife: 10000, flash: 0,
-    hi: +localStorage.getItem('rm.hi') || 0,
     player: { x: (W - PW) / 2 }, shot: { on: false, x: 0, y: 0 }, bombs: [], parts: [], g: null,
   };
 
@@ -838,13 +838,113 @@
   function gameOver() {
     game.running = false; game.state = 'over';
     sfx.humOff(); sfx.gameOver();
-    const best = game.score > game.hi;
-    if (best) { game.hi = game.score; localStorage.setItem('rm.hi', game.hi); }
     $('finalScore').textContent = game.score;
     $('finalWave').textContent = waveNumber();
-    $('newHi').classList.toggle('hidden', !best || game.score === 0);
+    const rank = qualifies(game.score);
+    if (rank >= 0) setTimeout(() => openInitials(rank), 900);
+    else showOver(-1);
+  }
+
+  // ---------------------------------------------------------------- high score table
+  const MAX_SCORES = 10;
+  const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ';
+  function loadScores() {
+    let s = [];
+    try { s = JSON.parse(localStorage.getItem('rm.scores') || '[]'); } catch (e) { s = []; }
+    if (!Array.isArray(s)) s = [];
+    // Carry over the single high score kept by the first version.
+    const old = +localStorage.getItem('rm.hi') || 0;
+    if (!s.length && old > 0) s.push({ n: '???', s: old, w: 0 });
+    return s.filter((x) => x && typeof x.s === 'number').sort((a, b) => b.s - a.s).slice(0, MAX_SCORES);
+  }
+  const scores = loadScores();
+  function qualifies(score) {
+    if (score <= 0) return -1;
+    if (scores.length < MAX_SCORES) return scores.filter((x) => x.s >= score).length;
+    return score > scores[scores.length - 1].s ? scores.filter((x) => x.s >= score).length : -1;
+  }
+  function renderBoard(el, limit, mark) {
+    el.innerHTML = '';
+    if (!scores.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'No scores yet. Be the first!'; el.appendChild(li); return; }
+    scores.slice(0, limit).forEach((x, i) => {
+      const li = document.createElement('li');
+      if (i === mark) li.className = 'me';
+      const cells = [[(i + 1) + '.', 'r'], [x.n, 'n'], [x.s.toLocaleString(), 's'], [x.w ? 'W' + x.w : '', 'w']];
+      for (const [t, c] of cells) { const sp = document.createElement('span'); sp.className = c; sp.textContent = t; li.appendChild(sp); }
+      el.appendChild(li);
+    });
+  }
+  function showOver(mark) {
+    renderBoard($('boardOver'), MAX_SCORES, mark);
     $('over').classList.remove('hidden');
   }
+
+  // Arcade-style initials: three slots, ▲▼ to change a letter, or type on a keyboard.
+  const ini = { open: false, rank: -1, cur: 0, chars: [0, 0, 0] };
+  const slotEls = [...document.querySelectorAll('#initials .slot')];
+  function openInitials(rank) {
+    if (game.running) return;
+    ini.open = true; ini.rank = rank; ini.cur = 0;
+    const last = (localStorage.getItem('rm.lastInitials') || 'AAA').padEnd(3).slice(0, 3);
+    ini.chars = [...last].map((c) => Math.max(0, LETTERS.indexOf(c)));
+    $('iniTitle').textContent = rank === 0 ? 'NEW HIGH SCORE!' : 'TOP 10 SCORE!';
+    $('iniScore').textContent = game.score.toLocaleString();
+    drawInitials();
+    $('initials').classList.remove('hidden');
+    sfx.life();
+  }
+  function drawInitials() {
+    slotEls.forEach((el, i) => {
+      el.querySelector('.ch').textContent = LETTERS[ini.chars[i]] === ' ' ? '_' : LETTERS[ini.chars[i]];
+      el.classList.toggle('cur', i === ini.cur);
+    });
+  }
+  function bump(i, d) {
+    ini.cur = i;
+    ini.chars[i] = (ini.chars[i] + d + LETTERS.length) % LETTERS.length;
+    sfx.tick(ini.chars[i]); drawInitials();
+  }
+  function submitInitials() {
+    if (!ini.open) return;
+    ini.open = false;
+    const name = ini.chars.map((c) => LETTERS[c]).join('').trimEnd() || '???';
+    localStorage.setItem('rm.lastInitials', name.padEnd(3));
+    const entry = { n: name, s: game.score, w: waveNumber() };
+    scores.splice(ini.rank, 0, entry);
+    scores.length = Math.min(scores.length, MAX_SCORES);
+    localStorage.setItem('rm.scores', JSON.stringify(scores));
+    $('initials').classList.add('hidden');
+    sfx.start();
+    showOver(scores.indexOf(entry));
+  }
+  function iniKey(e) {
+    const k = e.key;
+    if (k === 'Enter') submitInitials();
+    else if (k === 'ArrowUp') bump(ini.cur, 1);
+    else if (k === 'ArrowDown') bump(ini.cur, -1);
+    else if (k === 'ArrowLeft') { ini.cur = Math.max(0, ini.cur - 1); drawInitials(); }
+    else if (k === 'ArrowRight') { ini.cur = Math.min(2, ini.cur + 1); drawInitials(); }
+    else if (k === 'Backspace') { ini.chars[ini.cur] = LETTERS.length - 1; ini.cur = Math.max(0, ini.cur - 1); drawInitials(); }
+    else if (k.length === 1 && LETTERS.includes(k.toUpperCase())) {
+      ini.chars[ini.cur] = LETTERS.indexOf(k.toUpperCase());
+      ini.cur = Math.min(2, ini.cur + 1); sfx.tick(ini.cur); drawInitials();
+    } else return;
+    e.preventDefault();
+  }
+  slotEls.forEach((el, i) => {
+    // Hold an arrow to scroll through the letters.
+    const hold = (btn, d) => {
+      let tm = 0;
+      const stop = () => clearTimeout(tm);
+      const go = (delay) => { bump(i, d); tm = setTimeout(() => go(90), delay); };
+      btn.addEventListener('pointerdown', (e) => { e.preventDefault(); stop(); go(380); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => btn.addEventListener(t, stop));
+    };
+    hold(el.querySelector('.up'), 1);
+    hold(el.querySelector('.dn'), -1);
+    el.querySelector('.ch').addEventListener('pointerdown', () => { ini.cur = i; drawInitials(); });
+  });
+  $('iniOk').addEventListener('click', submitInitials);
 
   // ---------------------------------------------------------------- draw
   function drawSprite(spr, x, y, frame, flip, scale = SS) {
@@ -926,7 +1026,7 @@
   window.addEventListener('orientationchange', () => setTimeout(fit, 200));
 
   // ---------------------------------------------------------------- UI wiring
-  function hideAll() { ['title', 'pauseOv', 'over'].forEach((id) => $(id).classList.add('hidden')); }
+  function hideAll() { ini.open = false; ['title', 'pauseOv', 'over', 'initials'].forEach((id) => $(id).classList.add('hidden')); }
   let toastTimer = 0;
   function toast(msg) {
     const t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
@@ -944,7 +1044,7 @@
     $('soundOpt').textContent = 'Sound: ' + (settings.sound ? 'ON' : 'OFF');
     $('muteBtn').classList.toggle('off', !settings.sound);
     sfx.setMuted(!settings.sound);
-    $('hiTitle').textContent = game.hi;
+    renderBoard($('boardTitle'), 5, -1);
   }
   function showTitle() {
     game.running = false; game.state = 'title'; game.g = null; game.bombs = []; game.parts = [];

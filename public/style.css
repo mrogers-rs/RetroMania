@@ -83,7 +83,27 @@ h2 { font-size: 30px; color: #ffd23a; margin: 0 0 16px; letter-spacing: 3px; }
 .how b { color: #ffd23a; }
 .hi, .final { font-size: 18px; letter-spacing: 2px; color: #5ae0ff; margin: 6px 0 12px; }
 .final.sub { font-size: 14px; color: #c8c0a0; margin-top: -4px; }
-#newHi { color: #ffd23a; }
+.boardHead { margin: 4px 0 6px; font-size: 16px; letter-spacing: 3px; color: #5ae0ff; }
+.board { list-style: none; padding: 0; margin: 0 auto 12px; max-width: 260px; font-size: 15px; }
+.board li { display: grid; grid-template-columns: 2.2em 3.4em 1fr 3.6em; gap: 6px; padding: 2px 6px; text-align: left; color: #d8d4c0; }
+.board li .s { text-align: right; color: #f4e8b0; }
+.board li .w { text-align: right; color: #8a90b8; font-size: 12px; align-self: center; }
+.board li .n { color: #ffd23a; font-weight: bold; letter-spacing: 2px; }
+.board li.me { background: #3a2a08; border-radius: 6px; animation: me 0.6s steps(2) infinite; }
+@keyframes me { 50% { background: #5a4010; } }
+.board li.empty { color: #555a7a; justify-content: center; display: block; text-align: center; }
+.slots { display: flex; justify-content: center; gap: 14px; margin: 8px 0 18px; }
+.slot { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.slot button {
+  width: 64px; height: 48px; font-size: 22px; color: #cfd6ff; background: #1a1d48;
+  border: 2px solid #3a42a0; border-radius: 10px;
+}
+.slot button:active { background: #2a3488; }
+.slot .ch {
+  width: 64px; height: 64px; line-height: 64px; font-size: 44px; font-weight: bold;
+  color: #ffd23a; background: #05051a; border: 2px solid #3a42a0; border-radius: 10px;
+}
+.slot.cur .ch { border-color: #ffd23a; box-shadow: 0 0 0 2px #ffd23a55; }
 .home { display: inline-block; color: #9aa4ff; font-size: 14px; margin-top: 4px; padding: 6px; }
 #toast {
   position: absolute; left: 50%; top: 40%; transform: translateX(-50%);

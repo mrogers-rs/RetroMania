@@ -42,7 +42,8 @@
         <li>Clear each wave before your <b>ENERGY</b> runs out.</li>
         <li>20 kinds of gadget, 80 waves, then it all comes back faster.</li>
       </ul>
-      <p class="hi">HIGH SCORE <span id="hiTitle">0</span></p>
+      <h3 class="boardHead">HIGH SCORES</h3>
+      <ol id="boardTitle" class="board"></ol>
       <a class="home" href="https://mikerosoftgames.pages.dev/#retromania">Return to MikeroSoft Games</a>
     </div>
   </div>
@@ -60,10 +61,24 @@
       <h2>GAME OVER</h2>
       <p class="final">SCORE <span id="finalScore">0</span></p>
       <p class="final sub">REACHED WAVE <span id="finalWave">1</span></p>
-      <p class="final sub" id="newHi">NEW HIGH SCORE!</p>
+      <ol id="boardOver" class="board"></ol>
       <button id="againBtn" class="big">PLAY AGAIN</button>
       <button id="titleBtn" class="opt">Title screen</button>
       <a class="home" href="https://mikerosoftgames.pages.dev/#retromania">Return to MikeroSoft Games</a>
+    </div>
+  </div>
+
+  <div id="initials" class="overlay hidden">
+    <div class="panel small">
+      <h2 id="iniTitle">NEW HIGH SCORE!</h2>
+      <p class="final">SCORE <span id="iniScore">0</span></p>
+      <p class="final sub">ENTER YOUR INITIALS</p>
+      <div class="slots">
+        <div class="slot"><button class="up" aria-label="Next letter">▲</button><span class="ch">A</span><button class="dn" aria-label="Previous letter">▼</button></div>
+        <div class="slot"><button class="up" aria-label="Next letter">▲</button><span class="ch">A</span><button class="dn" aria-label="Previous letter">▼</button></div>
+        <div class="slot"><button class="up" aria-label="Next letter">▲</button><span class="ch">A</span><button class="dn" aria-label="Previous letter">▼</button></div>
+      </div>
+      <button id="iniOk" class="big">DONE</button>
     </div>
   </div>
 
