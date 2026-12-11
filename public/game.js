@@ -850,17 +850,31 @@
   const SENS = [{ name: 'LOW', full: 26 }, { name: 'MEDIUM', full: 17 }, { name: 'HIGH', full: 11 }];
   const saveSettings = () => localStorage.setItem('rm.settings', JSON.stringify(settings));
   // Settings version 2: everyone starts on medium tilt sensitivity.
-  if (settings.v !== 2) { settings.sens = 1; settings.v = 2; saveSettings(); }
+  if (!(settings.v >= 2)) { settings.sens = 1; settings.v = 2; saveSettings(); }
+  // Settings version 3: earlier versions saved BUTTONS whenever tilt failed (as it did inside
+  // the launcher), so put everyone back on tilt once.
+  if (settings.v < 3) { settings.controls = 'tilt'; settings.v = 3; saveSettings(); }
+  // The controls in use right now. A failed tilt switches to buttons for this game only.
+  let activeControls = settings.controls;
+  const framed = window.self !== window.top;
 
   function screenAngle() {
     if (screen.orientation && typeof screen.orientation.angle === 'number') return screen.orientation.angle;
     return typeof window.orientation === 'number' ? window.orientation : 0;
   }
-  window.addEventListener('deviceorientation', (ev) => {
-    if (ev.gamma === null || ev.beta === null) return;
+  function readTilt(beta, gamma) {
+    if (typeof beta !== 'number' || typeof gamma !== 'number') return;
     input.tiltSeen = true;
     const a = ((screenAngle() % 360) + 360) % 360;
-    input.tilt = a === 90 ? ev.beta : a === 270 ? -ev.beta : a === 180 ? -ev.gamma : ev.gamma;
+    input.tilt = a === 90 ? beta : a === 270 ? -beta : a === 180 ? -gamma : gamma;
+  }
+  window.addEventListener('deviceorientation', (ev) => readTilt(ev.beta, ev.gamma));
+  // Inside the MikeroSoft home-screen app the launcher owns the motion permission
+  // and passes the readings in.
+  window.addEventListener('message', (ev) => {
+    if (ev.origin !== 'https://mikerosoftgames.pages.dev') return;
+    const d = ev.data;
+    if (d && d.type === 'mikerosoft:orientation') readTilt(d.beta, d.gamma);
   });
   async function requestTilt() {
     const DOE = window.DeviceOrientationEvent;
@@ -871,7 +885,7 @@
   }
   function moveAxis() {
     let ax = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-    if (!ax && settings.controls === 'tilt' && input.tiltSeen) {
+    if (!ax && activeControls === 'tilt' && input.tiltSeen) {
       const t = input.tilt, dead = 2.5, full = SENS[settings.sens].full;
       ax = Math.abs(t) < dead ? 0 : clamp((Math.abs(t) - dead) / (full - dead), 0, 1) * Math.sign(t);
     }
@@ -969,11 +983,11 @@
     if (q) game.waveIdx = clamp((+q || 1) - 1, 0, WAVES.length - 1);
     sfx.start();
     startWave(null);
-    if (settings.controls === 'tilt') {
+    if (activeControls === 'tilt') {
       setTimeout(() => {
-        if (game.running && settings.controls === 'tilt' && !input.tiltSeen) {
-          setControls('buttons');
-          toast('No tilt sensor found, so here are left and right buttons. You can switch back on the title screen.');
+        if (game.running && activeControls === 'tilt' && !input.tiltSeen) {
+          useControls('buttons');
+          toast('No tilt readings, so here are left and right buttons for this game. Tilt is tried again next game.');
         }
       }, 1800);
     }
@@ -1399,9 +1413,13 @@
   }
   function setControls(mode) {
     settings.controls = mode; saveSettings();
-    document.body.classList.toggle('buttons', mode === 'buttons');
+    useControls(mode);
     segOn('segCtrl', mode);
     $('sensRow').style.display = mode === 'tilt' ? '' : 'none';
+  }
+  function useControls(mode) {
+    activeControls = mode;
+    document.body.classList.toggle('buttons', mode === 'buttons');
     setTimeout(fit, 0);
   }
   function refreshOpts() {
@@ -1425,9 +1443,12 @@
 
   $('playBtn').addEventListener('click', async () => {
     sfx.init();
+    useControls(settings.controls);
     if (settings.controls === 'tilt') {
       const ok = await requestTilt();
-      if (!ok) { setControls('buttons'); toast('Tilt permission was not given, so here are left and right buttons.'); }
+      // Inside the launcher the game can't get permission itself, but the launcher
+      // passes readings in, so only give up if none arrive (checked after the game starts).
+      if (!ok && !framed) { useControls('buttons'); toast('Tilt permission was not given, so here are left and right buttons for this game.'); }
     }
     startGame();
   });
