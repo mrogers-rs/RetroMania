@@ -849,6 +849,8 @@
   const settings = Object.assign({ controls: 'tilt', sens: 1, sound: true }, JSON.parse(localStorage.getItem('rm.settings') || '{}'));
   const SENS = [{ name: 'LOW', full: 26 }, { name: 'MEDIUM', full: 17 }, { name: 'HIGH', full: 11 }];
   const saveSettings = () => localStorage.setItem('rm.settings', JSON.stringify(settings));
+  // Settings version 2: everyone starts on medium tilt sensitivity.
+  if (settings.v !== 2) { settings.sens = 1; settings.v = 2; saveSettings(); }
 
   function screenAngle() {
     if (screen.orientation && typeof screen.orientation.angle === 'number') return screen.orientation.angle;
@@ -1389,7 +1391,7 @@
   window.addEventListener('orientationchange', () => setTimeout(fit, 200));
 
   // ---------------------------------------------------------------- UI wiring
-  function hideAll() { ini.open = false; ['title', 'pauseOv', 'over', 'initials'].forEach((id) => $(id).classList.add('hidden')); }
+  function hideAll() { ini.open = false; ['title', 'pauseOv', 'over', 'initials', 'sheet'].forEach((id) => $(id).classList.add('hidden')); }
   let toastTimer = 0;
   function toast(msg) {
     const t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
@@ -1398,16 +1400,17 @@
   function setControls(mode) {
     settings.controls = mode; saveSettings();
     document.body.classList.toggle('buttons', mode === 'buttons');
-    $('ctrlOpt').textContent = 'Controls: ' + (mode === 'tilt' ? 'TILT' : 'BUTTONS');
-    $('sensOpt').style.display = mode === 'tilt' ? '' : 'none';
+    segOn('segCtrl', mode);
+    $('sensRow').style.display = mode === 'tilt' ? '' : 'none';
     setTimeout(fit, 0);
   }
   function refreshOpts() {
-    $('sensOpt').textContent = 'Tilt: ' + SENS[settings.sens].name;
-    $('soundOpt').textContent = 'Sound: ' + (settings.sound ? 'ON' : 'OFF');
+    segOn('segSens', String(settings.sens));
+    segOn('segSound', settings.sound ? '1' : '0');
+    $('bestLine').textContent = scores.length ? 'BEST  ' + scores[0].s.toLocaleString() + '  ·  ' + scores[0].n : 'NO HIGH SCORE YET';
     $('muteBtn').classList.toggle('off', !settings.sound);
     sfx.setMuted(!settings.sound);
-    renderBoard($('boardTitle'), 5, -1);
+    renderBoard($('boardTitle'), MAX_SCORES, -1);
   }
   function showTitle() {
     game.running = false; game.state = 'title'; game.g = null; game.bombs = []; game.parts = [];
@@ -1433,24 +1436,145 @@
   $('quitBtn').addEventListener('click', showTitle);
   $('resumeBtn').addEventListener('click', () => togglePause(false));
   $('pauseBtn').addEventListener('click', () => togglePause());
-  $('ctrlOpt').addEventListener('click', () => setControls(settings.controls === 'tilt' ? 'buttons' : 'tilt'));
-  $('sensOpt').addEventListener('click', () => { settings.sens = (settings.sens + 1) % SENS.length; saveSettings(); refreshOpts(); });
   const toggleSound = () => { settings.sound = !settings.sound; saveSettings(); sfx.init(); refreshOpts(); };
-  $('soundOpt').addEventListener('click', toggleSound);
+  function segOn(id, v) { document.querySelectorAll('#' + id + ' button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); }
+  function onSeg(id, fn) { document.querySelectorAll('#' + id + ' button').forEach((b) => b.addEventListener('click', () => fn(b.dataset.v))); }
+  onSeg('segCtrl', (v) => setControls(v));
+  onSeg('segSens', (v) => { settings.sens = +v; saveSettings(); refreshOpts(); });
+  onSeg('segSound', (v) => { settings.sound = v === '1'; saveSettings(); sfx.init(); refreshOpts(); });
+  const SHEETS = { scores: 'High scores', settings: 'Settings', how: 'How to play' };
+  function openSheet(which) {
+    $('sheetTitle').textContent = SHEETS[which];
+    document.querySelectorAll('#sheet section').forEach((s) => { s.hidden = s.dataset.s !== which; });
+    refreshOpts(); $('sheet').classList.remove('hidden');
+  }
+  const closeSheet = () => $('sheet').classList.add('hidden');
+  document.querySelectorAll('[data-sheet]').forEach((b) => b.addEventListener('click', () => { sfx.init(); openSheet(b.dataset.sheet); }));
+  $('sheetClose').addEventListener('click', closeSheet);
+  $('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) closeSheet(); });
   $('muteBtn').addEventListener('click', toggleSound);
   document.addEventListener('visibilitychange', () => { if (document.hidden && game.running) togglePause(true); });
   document.addEventListener('gesturestart', (e) => e.preventDefault());
 
+  // ---------------------------------------------------------------- title screen attract mode
+  // A retro-wave scene: sunset, scrolling grid, gadgets drifting by and a ship picking them off.
+  const titleEl = $('title'), ctaEl = titleEl.querySelector('.cta'), tb = $('titleBg'), tctx = tb.getContext('2d');
+  const attract = { t: 0, w: 0, h: 0, stars: [], fly: [], parts: [], ship: { x: -1, shot: null } };
+  for (let i = 0; i < 90; i++) attract.stars.push({ x: Math.random(), y: Math.random(), p: rnd(0, TAU), s: Math.random() < 0.15 ? 2 : 1 });
+  function sizeTitleBg() {
+    const d = Math.min(2, window.devicePixelRatio || 1);
+    attract.w = window.innerWidth; attract.h = window.innerHeight;
+    tb.width = Math.round(attract.w * d); tb.height = Math.round(attract.h * d);
+    tctx.setTransform(d, 0, 0, d, 0, 0); tctx.imageSmoothingEnabled = false;
+  }
+  function spawnFlyer(anywhere) {
+    const a = attract, spr = SPRITES[TYPES[(Math.random() * TYPES.length) | 0].spr];
+    const z = Math.random(), px = 3 + Math.round(z * 3), dir = Math.random() < 0.5 ? 1 : -1, w = spr.w * px;
+    return { spr, px, dir, w, h: spr.h * px, v: (28 + z * 55) * dir, ph: rnd(0, TAU), dead: 0,
+      x: anywhere ? rnd(0, a.w - w) : dir > 0 ? -w - rnd(0, 160) : a.w + rnd(0, 160), y: rnd(0.16, 0.5) * a.h };
+  }
+  function drawTitleBg(dt) {
+    const a = attract, c = tctx;
+    if (a.w !== window.innerWidth || a.h !== window.innerHeight) sizeTitleBg();
+    const w = a.w, h = a.h;
+    // Keep the horizon (and the ship) above the PLAY button on short screens.
+    const ctaTop = ctaEl.getBoundingClientRect().top;
+    const hy = Math.round(clamp(Math.min(h * 0.6, ctaTop - 70), h * 0.38, h * 0.6));
+    a.t += dt;
+    if (!a.fly.length) for (let i = 0; i < 8; i++) a.fly.push(spawnFlyer(true));
+    // Sky and stars
+    const sky = c.createLinearGradient(0, 0, 0, hy);
+    sky.addColorStop(0, '#05021a'); sky.addColorStop(0.55, '#1c0840'); sky.addColorStop(1, '#5c1062');
+    c.fillStyle = sky; c.fillRect(0, 0, w, hy);
+    for (const s of a.stars) {
+      c.fillStyle = 'rgba(255,255,255,' + (0.25 + 0.75 * Math.abs(Math.sin(a.t * 1.3 + s.p))).toFixed(2) + ')';
+      c.fillRect(Math.round(s.x * w), Math.round(s.y * hy * 0.85), s.s, s.s);
+    }
+    // Sun with sliding stripes
+    const R = Math.min(w, h) * 0.22, sx = w / 2, sy = hy - R * 0.3;
+    const glow = c.createRadialGradient(sx, sy, R * 0.7, sx, sy, R * 2.2);
+    glow.addColorStop(0, 'rgba(255,61,139,0.35)'); glow.addColorStop(1, 'rgba(255,61,139,0)');
+    c.fillStyle = glow; c.fillRect(0, 0, w, hy);
+    c.save(); c.beginPath(); c.arc(sx, sy, R, 0, TAU); c.clip();
+    const sun = c.createLinearGradient(0, sy - R, 0, sy + R);
+    sun.addColorStop(0, '#fff27a'); sun.addColorStop(0.4, '#ffb21f'); sun.addColorStop(0.72, '#ff3d8b'); sun.addColorStop(1, '#b02bff');
+    c.fillStyle = sun; c.fillRect(sx - R, sy - R, R * 2, R * 2);
+    c.fillStyle = sky;
+    for (let i = 0; i < 7; i++) {
+      const k = (i + (a.t * 0.35) % 1) / 7;
+      c.fillRect(sx - R, sy + k * R, R * 2, 1 + k * R * 0.13);
+    }
+    c.restore();
+    // Floor grid
+    c.fillStyle = '#0a0220'; c.fillRect(0, hy, w, h - hy);
+    c.strokeStyle = 'rgba(255,79,216,0.55)'; c.lineWidth = 1; c.beginPath();
+    for (let i = -14; i <= 14; i++) { c.moveTo(sx + i * w * 0.045, hy); c.lineTo(sx + i * w * 0.42, h); }
+    for (let k = 0; k < 16; k++) {
+      const z = (k + (a.t * 0.9) % 1) / 16, y = Math.round(hy + (h - hy) * z * z) + 0.5;
+      c.moveTo(0, y); c.lineTo(w, y);
+    }
+    c.stroke();
+    c.fillStyle = '#ff5fe0'; c.fillRect(0, hy - 1, w, 2);
+    const fade = c.createLinearGradient(0, hy, 0, h);
+    fade.addColorStop(0, 'rgba(10,2,32,0)'); fade.addColorStop(1, 'rgba(10,2,32,0.75)');
+    c.fillStyle = fade; c.fillRect(0, hy, w, h - hy);
+    // Gadgets drifting through the sky
+    const fr = Math.floor(a.t * 4) % 2;
+    a.fly.forEach((f, i) => {
+      if (f.dead > 0) { f.dead -= dt; if (f.dead <= 0) a.fly[i] = spawnFlyer(false); return; }
+      f.x += f.v * dt;
+      if ((f.dir > 0 && f.x > w + 20) || (f.dir < 0 && f.x < -f.w - 20)) { a.fly[i] = spawnFlyer(false); return; }
+      f.yy = f.y + Math.sin(a.t * 2 + f.ph) * 6;
+      c.drawImage(f.spr.img[fr % f.spr.img.length][f.dir < 0 ? 1 : 0], Math.round(f.x), Math.round(f.yy), f.w, f.h);
+    });
+    // The ship hunts the nearest gadget.
+    const ship = a.ship, spx = 4, swd = 9 * spx, shipY = hy + (h - hy) * 0.16;
+    if (ship.x < 0) ship.x = w / 2 - swd / 2;
+    let target = null, best = 1e9;
+    for (const f of a.fly) {
+      if (f.dead > 0 || f.x < 0 || f.x > w - f.w) continue;
+      const d = Math.abs(f.x + f.w / 2 - (ship.x + swd / 2));
+      if (d < best) { best = d; target = f; }
+    }
+    if (target) {
+      const d = target.x + target.w / 2 + target.v * 0.4 - (ship.x + swd / 2);
+      ship.x = clamp(ship.x + Math.sign(d) * Math.min(Math.abs(d), 170 * dt), 0, w - swd);
+      if (!ship.shot && Math.abs(d) < 18) ship.shot = { x: ship.x + swd / 2 - 1.5, y: shipY - 6 };
+    }
+    if (ship.shot) {
+      const s = ship.shot; s.y -= 560 * dt; s.x = ship.x + swd / 2 - 1.5;
+      c.fillStyle = '#ff3a2a'; c.fillRect(Math.round(s.x), Math.round(s.y), 3, 16);
+      c.fillStyle = '#ffe060'; c.fillRect(Math.round(s.x), Math.round(s.y), 3, 5);
+      for (const f of a.fly) {
+        if (f.dead > 0 || f.yy === undefined) continue;
+        if (s.x < f.x + f.w && s.x + 3 > f.x && s.y < f.yy + f.h && s.y + 16 > f.yy) {
+          f.dead = rnd(0.5, 1.4); ship.shot = null;
+          for (let k = 0; k < 22; k++) {
+            const ang = rnd(0, TAU), v = rnd(40, 160);
+            a.parts.push({ x: f.x + f.w / 2, y: f.yy + f.h / 2, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, life: rnd(0.4, 0.9), c: f.spr.colors[(Math.random() * f.spr.colors.length) | 0] });
+          }
+          break;
+        }
+      }
+      if (ship.shot && ship.shot.y < -20) ship.shot = null;
+    }
+    c.drawImage(SPRITES.player.img[0][0], Math.round(ship.x), Math.round(shipY), swd, 7 * spx);
+    for (const p of a.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt; p.life -= dt; c.fillStyle = p.c; c.fillRect(Math.round(p.x), Math.round(p.y), 3, 3); }
+    a.parts = a.parts.filter((p) => p.life > 0);
+  }
+
   // ---------------------------------------------------------------- main loop
   let last = performance.now();
   function frame(now) {
-    const dt = Math.min(1 / 30, (now - last) / 1000); last = now;
+    const dt = clamp((now - last) / 1000, 0, 1 / 30); last = now;
     if (!game.paused) update(dt);
     draw();
+    if (!titleEl.classList.contains('hidden')) drawTitleBg(dt);
     requestAnimationFrame(frame);
   }
 
   $('countLine').textContent = TYPES.length + ' kinds of gadget, ' + WAVES.length + ' waves, then it all comes back faster.';
+  $('chipGadgets').textContent = TYPES.length + ' GADGETS'; $('chipWaves').textContent = WAVES.length + ' WAVES';
   setControls(settings.controls);
   refreshOpts();
   fit();

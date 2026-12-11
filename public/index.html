@@ -25,27 +25,46 @@
     <button id="rightBtn" class="move" aria-label="Move right">▶</button>
   </div>
 
-  <div id="title" class="overlay">
-    <div class="panel">
-      <h1 class="logo">RETRO<span>MANIA</span></h1>
-      <div class="stripes"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <p class="tag">Your gadgets have turned against you.</p>
-      <button id="playBtn" class="big">PLAY</button>
-      <div class="opts">
-        <button id="ctrlOpt" class="opt">Controls: TILT</button>
-        <button id="sensOpt" class="opt">Tilt: MEDIUM</button>
-        <button id="soundOpt" class="opt">Sound: ON</button>
+  <div id="title" class="overlay title">
+    <canvas id="titleBg" aria-hidden="true"></canvas>
+    <div class="titleWrap">
+      <div class="logoBox">
+        <div class="kicker">MIKEROSOFT GAMES PRESENTS</div>
+        <h1 class="logo2" aria-label="RetroMania"><span class="l1">RETRO</span><span class="l2">MANIA</span></h1>
+        <div class="chips"><span>ARCADE</span><span id="chipGadgets">27 GADGETS</span><span id="chipWaves">107 WAVES</span></div>
       </div>
-      <ul class="how">
-        <li><b>Tilt</b> your phone to slide left and right.</li>
-        <li><b>FIRE</b> shoots. Hold it for rapid fire. One shot at a time, and it steers with your ship.</li>
-        <li>Clear each wave before your <b>ENERGY</b> runs out.</li>
-        <li id="countLine">27 kinds of gadget, 107 waves, then it all comes back faster.</li>
-        <li>Every wave opens with a gadget in the spotlight and a dad joke. Press FIRE to hurry it along.</li>
-      </ul>
-      <h3 class="boardHead">HIGH SCORES</h3>
-      <ol id="boardTitle" class="board"></ol>
-      <a class="home" href="https://mikerosoftgames.pages.dev/#retromania">Return to MikeroSoft Games</a>
+      <div class="cta">
+        <button id="playBtn" class="playBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg><span>PLAY</span></button>
+        <div class="best" id="bestLine">NO HIGH SCORE YET</div>
+        <div class="iconRow">
+          <button class="iconBtn" data-sheet="scores"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm0 4H6v1a2 2 0 0 0 1 1.7zm10 0v2.7A2 2 0 0 0 18 8V7z"/></svg></i><span>Scores</span></button>
+          <button class="iconBtn" data-sheet="settings"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" stroke-width="3.6" stroke-dasharray="2.9 2.75"/><circle cx="12" cy="12" r="5.2" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></i><span>Settings</span></button>
+          <button class="iconBtn" data-sheet="how"><i><svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="18" text-anchor="middle" font-size="17" font-weight="900" fill="currentColor" font-family="system-ui, sans-serif">?</text></svg></i><span>How to play</span></button>
+        </div>
+        <a class="homePill" href="https://mikerosoftgames.pages.dev/#retromania">‹ MikeroSoft Games</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="sheet" class="sheetBack hidden">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheetHead"><h3 id="sheetTitle">Settings</h3><button id="sheetClose" aria-label="Close">✕</button></div>
+      <section data-s="scores"><ol id="boardTitle" class="board"></ol></section>
+      <section data-s="settings">
+        <div class="setRow"><label>Controls</label><div class="seg" id="segCtrl"><button data-v="tilt">Tilt</button><button data-v="buttons">Buttons</button></div></div>
+        <div class="setRow" id="sensRow"><label>Tilt sensitivity</label><div class="seg" id="segSens"><button data-v="0">Low</button><button data-v="1">Medium</button><button data-v="2">High</button></div></div>
+        <div class="setRow"><label>Sound</label><div class="seg" id="segSound"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+      </section>
+      <section data-s="how">
+        <ul class="how">
+          <li><b>Tilt</b> your phone to slide left and right.</li>
+          <li><b>FIRE</b> shoots. Hold it for rapid fire. One shot at a time, and it steers with your ship.</li>
+          <li>Clear each wave before your <b>ENERGY</b> runs out. Leftover energy is bonus points.</li>
+          <li id="countLine">27 kinds of gadget, 107 waves, then it all comes back faster.</li>
+          <li>Every wave opens with a gadget in the spotlight and a dad joke. Press FIRE to hurry it along.</li>
+          <li>Extra ship every 10,000 points.</li>
+        </ul>
+      </section>
     </div>
   </div>
 
