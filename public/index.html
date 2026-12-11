@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="RetroMania: a 2600-style arcade shooter. Tilt to dodge, tap to fire, and blast 20 waves of modern gadgets.">
+<title>RetroMania</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="game" aria-label="RetroMania playfield"></canvas>
+    <button id="pauseBtn" class="corner left" aria-label="Pause">II</button>
+    <button id="muteBtn" class="corner right" aria-label="Sound on or off">♪</button>
+  </div>
+  <div id="controls">
+    <button id="leftBtn" class="move" aria-label="Move left">◀</button>
+    <button id="fireBtn" aria-label="Fire">FIRE</button>
+    <button id="rightBtn" class="move" aria-label="Move right">▶</button>
+  </div>
+
+  <div id="title" class="overlay">
+    <div class="panel">
+      <h1 class="logo">RETRO<span>MANIA</span></h1>
+      <div class="stripes"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="tag">Your gadgets have turned against you.</p>
+      <button id="playBtn" class="big">PLAY</button>
+      <div class="opts">
+        <button id="ctrlOpt" class="opt">Controls: TILT</button>
+        <button id="sensOpt" class="opt">Tilt: MEDIUM</button>
+        <button id="soundOpt" class="opt">Sound: ON</button>
+      </div>
+      <ul class="how">
+        <li><b>Tilt</b> your phone to slide left and right.</li>
+        <li><b>FIRE</b> shoots. Hold it for rapid fire. One shot at a time, and it steers with your ship.</li>
+        <li>Clear each wave before your <b>ENERGY</b> runs out.</li>
+        <li>20 kinds of gadget, 80 waves, then it all comes back faster.</li>
+      </ul>
+      <p class="hi">HIGH SCORE <span id="hiTitle">0</span></p>
+      <a class="home" href="https://mikerosoftgames.pages.dev/#retromania">Return to MikeroSoft Games</a>
+    </div>
+  </div>
+
+  <div id="pauseOv" class="overlay hidden">
+    <div class="panel small">
+      <h2>PAUSED</h2>
+      <button id="resumeBtn" class="big">RESUME</button>
+      <button id="quitBtn" class="opt">Quit to title</button>
+    </div>
+  </div>
+
+  <div id="over" class="overlay hidden">
+    <div class="panel small">
+      <h2>GAME OVER</h2>
+      <p class="final">SCORE <span id="finalScore">0</span></p>
+      <p class="final sub">REACHED WAVE <span id="finalWave">1</span></p>
+      <p class="final sub" id="newHi">NEW HIGH SCORE!</p>
+      <button id="againBtn" class="big">PLAY AGAIN</button>
+      <button id="titleBtn" class="opt">Title screen</button>
+      <a class="home" href="https://mikerosoftgames.pages.dev/#retromania">Return to MikeroSoft Games</a>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
