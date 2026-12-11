@@ -104,7 +104,6 @@ h2 { font-size: 30px; color: #ffd23a; margin: 0 0 16px; letter-spacing: 3px; }
   color: #ffd23a; background: #05051a; border: 2px solid #3a42a0; border-radius: 10px;
 }
 .slot.cur .ch { border-color: #ffd23a; box-shadow: 0 0 0 2px #ffd23a55; }
-.home { display: inline-block; color: #9aa4ff; font-size: 14px; margin-top: 4px; padding: 6px; }
 #toast {
   position: absolute; left: 50%; top: 40%; transform: translateX(-50%);
   background: #1a1d48; border: 1px solid #5a6ad8; padding: 10px 14px; border-radius: 10px;
@@ -175,7 +174,6 @@ h2 { font-size: 30px; color: #ffd23a; margin: 0 0 16px; letter-spacing: 3px; }
 }
 .iconBtn svg { width: 28px; height: 28px; }
 .iconBtn:active i { transform: scale(.94); }
-.homePill { color: rgba(255,255,255,.7); font-size: 13px; font-weight: 600; text-decoration: none; padding: 6px 12px; }
 
 .sheetBack { position: absolute; inset: 0; z-index: 8; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; justify-content: center; }
 .sheet {
@@ -203,3 +201,10 @@ h2 { font-size: 30px; color: #ffd23a; margin: 0 0 16px; letter-spacing: 3px; }
 }
 h2 { font-weight: 900; }
 .big { border-radius: 999px; font-weight: 900; }
+
+/* Return to MikeroSoft Games: the MikeroSoft icon with a back arrow, bottom-left corner */
+.ms-home { position: absolute; left: calc(12px + env(safe-area-inset-left, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 20; display: block; width: 52px; height: 52px; border-radius: 14px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.45)); -webkit-tap-highlight-color: transparent; transition: transform .12s; }
+.ms-home img { display: block; width: 100%; height: 100%; }
+.ms-home:hover { transform: scale(1.06); }
+.ms-home:active { transform: scale(.92); }
+.ms-home:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
