@@ -1172,7 +1172,9 @@
     $('finalScore').textContent = game.score;
     $('finalWave').textContent = waveNumber();
     const rank = qualifies(game.score);
-    if (rank >= 0) setTimeout(() => openInitials(rank), 900);
+    // Save the score straight away under the last initials used, so it isn't lost if the
+    // game is closed before DONE is pressed. The initials screen then renames the entry.
+    if (rank >= 0) { const entry = recordScore(rank); setTimeout(() => openInitials(entry), 900); }
     else showOver(-1);
   }
 
@@ -1211,11 +1213,20 @@
   }
 
   // Arcade-style initials: three slots, ▲▼ to change a letter, or type on a keyboard.
-  const ini = { open: false, rank: -1, cur: 0, chars: [0, 0, 0] };
+  const ini = { open: false, entry: null, cur: 0, chars: [0, 0, 0] };
   const slotEls = [...document.querySelectorAll('#initials .slot')];
-  function openInitials(rank) {
-    if (game.running) return;
-    ini.open = true; ini.rank = rank; ini.cur = 0;
+  function recordScore(rank) {
+    const last = (localStorage.getItem('rm.lastInitials') || '').trimEnd() || '???';
+    const entry = { n: last, s: game.score, w: waveNumber() };
+    scores.splice(rank, 0, entry);
+    scores.length = Math.min(scores.length, MAX_SCORES);
+    localStorage.setItem('rm.scores', JSON.stringify(scores));
+    return entry;
+  }
+  function openInitials(entry) {
+    if (game.running || !scores.includes(entry)) return;
+    const rank = scores.indexOf(entry);
+    ini.open = true; ini.entry = entry; ini.cur = 0;
     const last = (localStorage.getItem('rm.lastInitials') || 'AAA').padEnd(3).slice(0, 3);
     ini.chars = [...last].map((c) => Math.max(0, LETTERS.indexOf(c)));
     $('iniTitle').textContent = rank === 0 ? 'NEW HIGH SCORE!' : 'TOP 10 SCORE!';
@@ -1240,9 +1251,8 @@
     ini.open = false;
     const name = ini.chars.map((c) => LETTERS[c]).join('').trimEnd() || '???';
     localStorage.setItem('rm.lastInitials', name.padEnd(3));
-    const entry = { n: name, s: game.score, w: waveNumber() };
-    scores.splice(ini.rank, 0, entry);
-    scores.length = Math.min(scores.length, MAX_SCORES);
+    const entry = ini.entry;
+    entry.n = name;
     localStorage.setItem('rm.scores', JSON.stringify(scores));
     $('initials').classList.add('hidden');
     sfx.start();
