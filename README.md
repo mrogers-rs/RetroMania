@@ -1,9 +1,9 @@
 # RetroMania
 
-A 2600-style wave shooter in the spirit of the classic home-console arcade games, except the invaders are modern gadgets. Tilt your phone to move, press FIRE to shoot.
+A 2600-style wave shooter in the spirit of the classic home-console arcade games, except the invaders are modern gadgets. Slide the steering strip to move, press FIRE to shoot.
 
 ## How it plays
-- **Tilt** to slide left and right (or use the ◀ ▶ buttons, or the arrow keys / A and D on a keyboard).
+- **Steering strip** (left thumb): put your thumb down anywhere on it and slide left or right. The further you slide, the faster the ship moves, and letting go stops it. It works like the steering strip in Backroad Bandits. Settings has Low, Medium and High sensitivity (how far you slide for full speed). On a keyboard, use the arrow keys or A and D.
 - **FIRE** shoots (Space, W, Z or ↑ on a keyboard). Only one shot can be on screen at a time, and it steers with your ship after you fire. Hold FIRE for rapid fire. Tapping the playfield fires too.
 - Each wave drains your **ENERGY** bar. If it runs out you lose a ship. Whatever energy is left when you clear a wave counts as bonus points.
 - Bombs and collisions cost a ship. You start with 3 spare ships and get another every 10,000 points (up to 6).

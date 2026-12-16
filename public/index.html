@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#000000">
-<meta name="description" content="RetroMania: a 2600-style arcade shooter. Tilt to dodge, tap to fire, and blast 20 waves of modern gadgets.">
+<meta name="description" content="RetroMania: a 2600-style arcade shooter. Slide to dodge, tap to fire, and blast 107 waves of modern gadgets.">
 <title>RetroMania</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
@@ -21,9 +21,8 @@
     <button id="muteBtn" class="corner right" aria-label="Sound on or off">♪</button>
   </div>
   <div id="controls">
-    <button id="leftBtn" class="move" aria-label="Move left">◀</button>
+    <div id="pad" aria-label="Steering: put your thumb down anywhere here and slide left or right"><i class="ar">◀</i><div id="knob"></div><i class="ar">▶</i><span>Slide to steer</span></div>
     <button id="fireBtn" aria-label="Fire">FIRE</button>
-    <button id="rightBtn" class="move" aria-label="Move right">▶</button>
   </div>
 
   <div id="title" class="overlay title">
@@ -51,13 +50,12 @@
       <div class="sheetHead"><h3 id="sheetTitle">Settings</h3><button id="sheetClose" aria-label="Close">✕</button></div>
       <section data-s="scores"><ol id="boardTitle" class="board"></ol></section>
       <section data-s="settings">
-        <div class="setRow"><label>Controls</label><div class="seg" id="segCtrl"><button data-v="tilt">Tilt</button><button data-v="buttons">Buttons</button></div></div>
-        <div class="setRow" id="sensRow"><label>Tilt sensitivity</label><div class="seg" id="segSens"><button data-v="0">Low</button><button data-v="1">Medium</button><button data-v="2">High</button></div></div>
+        <div class="setRow" id="sensRow"><label>Steering sensitivity</label><div class="seg" id="segSens"><button data-v="0">Low</button><button data-v="1">Medium</button><button data-v="2">High</button></div></div>
         <div class="setRow"><label>Sound</label><div class="seg" id="segSound"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
       </section>
       <section data-s="how">
         <ul class="how">
-          <li><b>Tilt</b> your phone to slide left and right.</li>
+          <li>Put your left thumb anywhere on the <b>steering strip</b> and slide it left or right. The further you slide, the faster you move. Let go to stop.</li>
           <li><b>FIRE</b> shoots. Hold it for rapid fire. One shot at a time, and it steers with your ship.</li>
           <li>Clear each wave before your <b>ENERGY</b> runs out. Leftover energy is bonus points.</li>
           <li id="countLine">27 kinds of gadget, 107 waves, then it all comes back faster.</li>

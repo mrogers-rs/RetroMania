@@ -1,4 +1,4 @@
-/* RetroMania: a 2600-style wave shooter. Tilt to move, one button to fire. */
+/* RetroMania: a 2600-style wave shooter. Slide to steer, one button to fire. */
 'use strict';
 (() => {
   // ---------------------------------------------------------------- constants
@@ -7,7 +7,7 @@
   const SS = 1.5;                  // sprite pixel size in screen pixels (2600 sprites were chunky)
   const PLAYER_Y = 193;
   const PW = 9 * SS;               // player width
-  const PLAYER_SPEED = 96;         // px per second at full tilt
+  const PLAYER_SPEED = 96;         // px per second at full steer
   const SHOT_SPEED = 250;
   const TAU = Math.PI * 2;
 
@@ -845,52 +845,48 @@
   })();
 
   // ---------------------------------------------------------------- input
-  const input = { left: false, right: false, fire: false, tilt: 0, tiltSeen: false };
-  const settings = Object.assign({ controls: 'tilt', sens: 1, sound: true }, JSON.parse(localStorage.getItem('rm.settings') || '{}'));
-  const SENS = [{ name: 'LOW', full: 26 }, { name: 'MEDIUM', full: 17 }, { name: 'HIGH', full: 11 }];
+  const input = { left: false, right: false, fire: false, steer: 0 };
+  const settings = Object.assign({ sens: 1, sound: true }, JSON.parse(localStorage.getItem('rm.settings') || '{}'));
+  // Steering strip sensitivity: px of thumb slide for full speed, measured from where the thumb lands.
+  const SENS = [{ name: 'LOW', sr: 110 }, { name: 'MEDIUM', sr: 80 }, { name: 'HIGH', sr: 55 }];
   const saveSettings = () => localStorage.setItem('rm.settings', JSON.stringify(settings));
-  // Settings version 2: everyone starts on medium tilt sensitivity.
-  if (!(settings.v >= 2)) { settings.sens = 1; settings.v = 2; saveSettings(); }
-  // Settings version 3: earlier versions saved BUTTONS whenever tilt failed (as it did inside
-  // the launcher), so put everyone back on tilt once.
-  if (settings.v < 3) { settings.controls = 'tilt'; settings.v = 3; saveSettings(); }
-  // The controls in use right now. A failed tilt switches to buttons for this game only.
-  let activeControls = settings.controls;
-  const framed = window.self !== window.top;
+  // Settings version 4: tilt is gone, the steering strip replaces it; everyone starts on medium.
+  if (!(settings.v >= 4)) { settings.sens = 1; delete settings.controls; settings.v = 4; saveSettings(); }
 
-  function screenAngle() {
-    if (screen.orientation && typeof screen.orientation.angle === 'number') return screen.orientation.angle;
-    return typeof window.orientation === 'number' ? window.orientation : 0;
+  // Steering strip, as in Backroad Bandits: put a thumb down anywhere on it and slide.
+  // Let go and the ship stops. Sliding past full lock drags the centre along with the thumb.
+  const padEl = $('pad'), knob = $('knob');
+  const pad = { down: false, id: null, x0: 0, s: 0 };
+  let knobR = 40;
+  new ResizeObserver(() => { knobR = Math.max(16, padEl.clientWidth / 2 - 44); }).observe(padEl);
+  function padMove(e) {
+    const SR = SENS[settings.sens].sr;
+    let d = e.clientX - pad.x0;
+    if (Math.abs(d) > SR) { pad.x0 += d - Math.sign(d) * SR; d = Math.sign(d) * SR; }
+    const u = Math.abs(d) < 5 ? 0 : (d - Math.sign(d) * 5) / (SR - 5);
+    pad.s = 0.35 * u + 0.65 * u * Math.abs(u);
   }
-  function readTilt(beta, gamma) {
-    if (typeof beta !== 'number' || typeof gamma !== 'number') return;
-    input.tiltSeen = true;
-    const a = ((screenAngle() % 360) + 360) % 360;
-    input.tilt = a === 90 ? beta : a === 270 ? -beta : a === 180 ? -gamma : gamma;
-  }
-  window.addEventListener('deviceorientation', (ev) => readTilt(ev.beta, ev.gamma));
-  // Inside the MikeroSoft home-screen app the launcher owns the motion permission
-  // and passes the readings in.
-  window.addEventListener('message', (ev) => {
-    if (ev.origin !== 'https://mikerosoftgames.pages.dev') return;
-    const d = ev.data;
-    if (d && d.type === 'mikerosoft:orientation') readTilt(d.beta, d.gamma);
+  padEl.addEventListener('pointerdown', (e) => {
+    if (pad.down) return;
+    sfx.init();
+    try { padEl.setPointerCapture(e.pointerId); } catch (err) { /* fine without capture */ }
+    pad.id = e.pointerId; pad.x0 = e.clientX; pad.down = true;
+    padMove(e); padEl.classList.add('on'); e.preventDefault();
   });
-  async function requestTilt() {
-    const DOE = window.DeviceOrientationEvent;
-    if (DOE && typeof DOE.requestPermission === 'function') {
-      try { return (await DOE.requestPermission()) === 'granted'; } catch (e) { return false; }
-    }
-    return !!DOE;
+  padEl.addEventListener('pointermove', (e) => { if (pad.down && e.pointerId === pad.id) padMove(e); });
+  const padUp = (e) => { if (e.pointerId !== pad.id) return; pad.down = false; pad.s = 0; padEl.classList.remove('on'); };
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => padEl.addEventListener(t, padUp));
+  padEl.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // Smoothed steering value (-1..1), shared by the strip and the keyboard; the knob shows it.
+  function steerStep(dt) {
+    const keys = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+    const target = pad.down ? pad.s : keys;
+    input.steer += (target - input.steer) * Math.min(1, (pad.down ? 22 : 14) * dt);
+    if (Math.abs(input.steer) < 0.002 && !target) input.steer = 0;
+    knob.style.transform = 'translateX(' + (input.steer * knobR).toFixed(1) + 'px)';
   }
-  function moveAxis() {
-    let ax = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-    if (!ax && activeControls === 'tilt' && input.tiltSeen) {
-      const t = input.tilt, dead = 2.5, full = SENS[settings.sens].full;
-      ax = Math.abs(t) < dead ? 0 : clamp((Math.abs(t) - dead) / (full - dead), 0, 1) * Math.sign(t);
-    }
-    return ax;
-  }
+  function moveAxis() { return input.steer; }
 
   const KEYS = { ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right', ' ': 'fire', ArrowUp: 'fire', w: 'fire', W: 'fire', z: 'fire', Z: 'fire' };
   window.addEventListener('keydown', (e) => {
@@ -909,8 +905,6 @@
     el.addEventListener('contextmenu', (e) => e.preventDefault());
   }
   holdButton($('fireBtn'), 'fire');
-  holdButton($('leftBtn'), 'left');
-  holdButton($('rightBtn'), 'right');
   holdButton(canvas, 'fire'); // tapping the playfield fires too
 
   // ---------------------------------------------------------------- game state
@@ -983,14 +977,6 @@
     if (q) game.waveIdx = clamp((+q || 1) - 1, 0, WAVES.length - 1);
     sfx.start();
     startWave(null);
-    if (activeControls === 'tilt') {
-      setTimeout(() => {
-        if (game.running && activeControls === 'tilt' && !input.tiltSeen) {
-          useControls('buttons');
-          toast('No tilt readings, so here are left and right buttons for this game. Tilt is tried again next game.');
-        }
-      }, 1800);
-    }
   }
 
   function dropBomb(e, aimed) {
@@ -1415,22 +1401,11 @@
   window.addEventListener('orientationchange', () => setTimeout(fit, 200));
 
   // ---------------------------------------------------------------- UI wiring
-  function hideAll() { ini.open = false; ['title', 'pauseOv', 'over', 'initials', 'sheet'].forEach((id) => $(id).classList.add('hidden')); }
+  function hideAll() { ini.open = false; document.body.classList.remove('sheet-open'); ['title', 'pauseOv', 'over', 'initials', 'sheet'].forEach((id) => $(id).classList.add('hidden')); }
   let toastTimer = 0;
   function toast(msg) {
     const t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 3500);
-  }
-  function setControls(mode) {
-    settings.controls = mode; saveSettings();
-    useControls(mode);
-    segOn('segCtrl', mode);
-    $('sensRow').style.display = mode === 'tilt' ? '' : 'none';
-  }
-  function useControls(mode) {
-    activeControls = mode;
-    document.body.classList.toggle('buttons', mode === 'buttons');
-    setTimeout(fit, 0);
   }
   function refreshOpts() {
     segOn('segSens', String(settings.sens));
@@ -1451,15 +1426,8 @@
     if (game.paused) sfx.humOff(); else if (game.state === 'play') sfx.humOn(game.g.humBase, game.g.type.hum);
   }
 
-  $('playBtn').addEventListener('click', async () => {
+  $('playBtn').addEventListener('click', () => {
     sfx.init();
-    useControls(settings.controls);
-    if (settings.controls === 'tilt') {
-      const ok = await requestTilt();
-      // Inside the launcher the game can't get permission itself, but the launcher
-      // passes readings in, so only give up if none arrive (checked after the game starts).
-      if (!ok && !framed) { useControls('buttons'); toast('Tilt permission was not given, so here are left and right buttons for this game.'); }
-    }
     startGame();
   });
   $('againBtn').addEventListener('click', () => $('playBtn').click());
@@ -1470,16 +1438,15 @@
   const toggleSound = () => { settings.sound = !settings.sound; saveSettings(); sfx.init(); refreshOpts(); };
   function segOn(id, v) { document.querySelectorAll('#' + id + ' button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); }
   function onSeg(id, fn) { document.querySelectorAll('#' + id + ' button').forEach((b) => b.addEventListener('click', () => fn(b.dataset.v))); }
-  onSeg('segCtrl', (v) => setControls(v));
   onSeg('segSens', (v) => { settings.sens = +v; saveSettings(); refreshOpts(); });
   onSeg('segSound', (v) => { settings.sound = v === '1'; saveSettings(); sfx.init(); refreshOpts(); });
   const SHEETS = { scores: 'High scores', settings: 'Settings', how: 'How to play' };
   function openSheet(which) {
     $('sheetTitle').textContent = SHEETS[which];
     document.querySelectorAll('#sheet section').forEach((s) => { s.hidden = s.dataset.s !== which; });
-    refreshOpts(); $('sheet').classList.remove('hidden');
+    refreshOpts(); $('sheet').classList.remove('hidden'); document.body.classList.add('sheet-open');
   }
-  const closeSheet = () => $('sheet').classList.add('hidden');
+  const closeSheet = () => { $('sheet').classList.add('hidden'); document.body.classList.remove('sheet-open'); };
   document.querySelectorAll('[data-sheet]').forEach((b) => b.addEventListener('click', () => { sfx.init(); openSheet(b.dataset.sheet); }));
   $('sheetClose').addEventListener('click', closeSheet);
   $('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) closeSheet(); });
@@ -1598,6 +1565,7 @@
   let last = performance.now();
   function frame(now) {
     const dt = clamp((now - last) / 1000, 0, 1 / 30); last = now;
+    steerStep(dt);
     if (!game.paused) update(dt);
     draw();
     if (!titleEl.classList.contains('hidden')) drawTitleBg(dt);
@@ -1606,7 +1574,6 @@
 
   $('countLine').textContent = TYPES.length + ' kinds of gadget, ' + WAVES.length + ' waves, then it all comes back faster.';
   $('chipGadgets').textContent = TYPES.length + ' GADGETS'; $('chipWaves').textContent = WAVES.length + ' WAVES';
-  setControls(settings.controls);
   refreshOpts();
   fit();
   requestAnimationFrame(frame);
